@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>拾光</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#292e29;background:#fbfaf6;font:16px/1.8 "PingFang SC","Microsoft YaHei",sans-serif}button,label{border:none;cursor:pointer;color:inherit;background:none;font:inherit;min-height:44px;min-width:44px;padding:0}button:hover,label:hover{color:#aa5431}header,main{max-width:780px;margin:auto}header,nav,.line,.dots{display:flex;align-items:center;justify-content:space-between}header{padding:16px 24px;margin-bottom:22px}header b{font:600 25px "Songti SC",SimSun,serif;letter-spacing:4px}nav{gap:26px}nav button{color:#797a71;position:relative}nav .on{color:#262c26;font-weight:600}nav .on:after{content:'';position:absolute;bottom:0;left:calc(50% - 7px);width:14px;border-bottom:2px solid #9d5634}header>button{letter-spacing:3px;font-weight:bold;text-align:right}
+main{padding:0 24px 64px}time{font:normal 20px Georgia,SimSun,serif;letter-spacing:1px}.line{margin:0 0 14px;height:44px}.dots button{position:relative;min-width:30px}.dots button:after{content:'';display:block;width:7px;height:7px;margin:auto;background:#d6d5ce;border-radius:100%}.dots .active:after{background:#975432}.photo{display:block;width:100%;cursor:zoom-in;touch-action:pan-y}.photo svg,.photo img,dialog img,dialog svg{display:block;width:100%;height:auto;object-fit:contain;max-height:59vh}.photo img{background:#f4f2eb}.story,.journal{font-family:"Songti SC","STSong",SimSun,serif}.journal{font-size:clamp(19px,2.3vw,23px);line-height:1.83;letter-spacing:.4px;margin:23px auto 18px}.text{max-width:610px;margin:auto}.quotes{margin:0;border-top:1px solid #deded5;padding-top:14px}.quotes div{display:flex;gap:19px;line-height:1.8;margin:5px 0}.quotes b{font-weight:400;color:#8f5638;flex:none}.quotes div+div b{color:#426358}.grid{display:grid;grid-template-columns:1fr 1fr;gap:28px 16px}.grid button{text-align:left}.grid svg,.grid img{width:100%;height:auto;display:block;margin-bottom:9px}.grid img{aspect-ratio:1;object-fit:cover}.grid span{font-family:SimSun,serif}.story h1{font-weight:400;letter-spacing:2px;font-size:32px;margin:0}.story .top{text-align:center;margin:4px 0 35px}.story time{font-size:16px;color:#716d60}.story figure{margin:0 0 58px}.story figure:nth-child(odd){width:84%;margin-left:auto}.story .quotes{font-family:"Microsoft YaHei",sans-serif}
+dialog{width:min(94vw,870px);padding:12px;background:#fbfaf6;color:inherit;border:none}dialog::backdrop{background:#161911b8}dialog img,dialog svg{max-height:76vh}#options{width:min(340px,92vw);padding:18px 24px}#options button,#options label{display:block;text-align:left;width:100%;line-height:44px}#options p{font-size:15px;color:#585e56}#big button{display:block;margin-left:auto}
+@media(max-width:600px){header{padding:12px 18px;margin-bottom:10px}header b{font-size:21px;letter-spacing:2px}nav{gap:10px}main{padding:0 18px 40px}.line{margin-bottom:10px}.text{padding:0 3px}.journal{margin:20px 0 17px}.grid{gap:20px 12px}.story figure:nth-child(odd){width:95%}.story h1{font-size:27px}.grid span{line-height:1.6;display:block}time{font-size:18px}}
+</style>
+<header><b>拾光</b><nav><button onclick="show(0)">时光</button><button onclick="show(1)">相册</button><button onclick="show(2)">故事</button></nav><button aria-label="更多" onclick="opts.showModal()">···</button></header>
+<main></main>
+<dialog id="options"><label>用自己的照片试排<input id="files" type="file" multiple hidden accept="image/*"></label><p>最多试放三张，沿用示例文字。照片只在本机预览，刷新后恢复插画。</p><button onclick="reset()">恢复示例</button><button onclick="opts.close()">关闭</button></dialog>
+<dialog id="big"><div></div><button onclick="big.close()">关闭</button></dialog>
+<script>
+const data=[
+['我们在车上分了个橘子。最后一瓣刚吃完，抬头一看，坐过站了。','我说怎么多出来一座桥。','最后一瓣明明是你吃的。'],
+['我们往回走，路口那只橘猫跟了半条街。','我停下来系鞋带，它也坐下了。','走到拐角，它又自己回去了。'],
+['我们到码头的时候，船刚开走。后来就坐在台阶上，看着它变成了一个小点。','还好没赶上，天都粉了。','那我们再坐五分钟。']]
+const art=[
+'<path fill="#142f36" fill-rule="evenodd" d="M0 0H660V500H0ZM22 40V375H413V40ZM440 40V375H630V40Z"/><path stroke="#907459" stroke-width="7" d="M0 383H660M0 25H660"/><path fill="#132e35" d="M274 391l88-73 23 8 62 70ZM305 391l67-124h8l33 124Z"/><path d="M25 330L625 298M25 355L620 323" stroke="#223738" stroke-width="9"/><path d="M82 349V217l72-55 82 53v123" fill="#374a47"/><path fill="#f6cc83" d="M114 244h29v46h-29zm51 0h29v46h-29z"/><path d="M0 460Q115 402 257 434L442 500H0Z" fill="#8c5141"/><ellipse cx="460" cy="452" rx="89" ry="19" fill="#122128"/><circle cx="445" cy="406" r="51" fill="#e57b27"/><circle cx="458" cy="391" r="37" fill="#f49329"/><path fill="#294832" d="M447 359q4-43 60-37-17 41-60 37"/><path d="M490 440q47-11 78-47-2 74-78 47" fill="#f6b460"/>',
+'<path d="M0 100l164 95v177L0 412Zm660-50L478 193v140l182 59" fill="#425348"/><path d="M0 89l195 111M450 200L660 31" stroke="#253a3b" stroke-width="22"/><path d="M10 224h106v130H10zm530-30h95v143h-95Z" fill="#db975f"/><path fill="#c99978" d="M0 370l335-67 325 61v136H0"/><path fill="#eac49c" d="M32 500l265-185 33-4-179 189m99 0 93-190 23 5-20 185M472 500L387 321l33 8 174 171"/><path stroke="#a84f27" fill="none" stroke-width="17" d="M294 433q-108 17-83-49t-18-46"/><ellipse cx="327" cy="447" rx="92" ry="14" fill="#4a3b3255"/><ellipse cx="326" cy="389" rx="48" ry="63" fill="#bf5f30"/><path fill="#e38343" d="M289 338l-1-67 33 27h25l32-26 1 68q-46 45-90-2"/><path fill="#ffe4bd" d="M310 352q26-32 45-4l-7 95h-30"/><path stroke="#332a25" d="M304 321l10 4m38 0 10-4m-34 11h9" stroke-width="5"/>',
+'<path fill="#f9c895" d="M423 291h89l-75 9 83 4-145 16 89 4-78 9 89 4-95 25 62-17-81-11 53-9-60-8 89-9-27-10Z"/><path d="M277 324l105-4-21 18h-72Z" fill="#1b3d45"/><path d="M298 323v-21h59v21Z" fill="#f7d5a2"/><path d="M310 309h35m-18-8v-33" stroke="#263e46" stroke-width="5"/><path d="M0 420l660-51v131H0" fill="#354445"/><path d="M0 455l660-54M0 490l660-57" stroke="#1f3035" stroke-width="9"/><circle cx="171" cy="323" r="29" fill="#172e34"/><circle cx="234" cy="305" r="29" fill="#172e34"/><path fill="#172e34" d="M193 425q-8-113 46-100 53 7 56 92Z"/><path fill="#b6553b" d="M105 435q5-108 63-96 43 10 45 90Z"/><path fill="#182f34" d="M139 326q1-44 39-33 24 6 30 75l-83 3Z"/>']
+let index=0,custom=[]
+function picture(id){
+if(custom[index])return '<img alt="本地预览" src="'+custom[index]+'">'
+return `<svg viewBox="0 0 660 500" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="s${id}" x2="0" y2="1"><stop stop-color="${['#63859a','#83a69c','#a28396'][index]}"/><stop offset=".56" stop-color="#ffc38e"/><stop offset="1" stop-color="#ed845f"/></linearGradient><filter id="n${id}"><feTurbulence type="fractalNoise" baseFrequency=".49" numOctaves="3" stitchTiles="stitch"/></filter></defs><rect width="660" height="500" fill="url(#s${id})"/><circle cx="470" cy="205" r="72" fill="#ffe3ac"/><path fill="#786f70" d="M0 245L130 187l64 33 36-7 86 26 32-11 111 49 201-59v93H0Z"/><path fill="#42777c" d="M0 272H660V500H0Z"/><path d="M0 293h335m-145 28h89m-88-13h-60m-68 46h250m195 0h134" stroke="#aac3ad" stroke-width="3"/><path d="M353 130q13 1 17 10 6-11 20-13m-113 40q7 0 12 8 5-10 16-12" stroke="#38444b" stroke-width="3" fill="none"/>${art[index]}<rect width="660" height="500" filter="url(#n${id})" opacity=".25" style="mix-blend-mode:overlay"/></svg>`
+}
+
+const main=document.querySelector('main'),opts=document.querySelector('#options'),big=document.querySelector('#big')
+let page=0
+const date='<time datetime="2026-10-18">2026 年 10 月 18 日</time>'
+function draw(i,id){let was=index;index=i;let result=picture(id);index=was;return result}
+function photo(i){return '<button class="photo" aria-label="放大第'+(i+1)+'张照片" onclick="zoom('+i+')">'+draw(i,'pic'+i)+'</button>'}
+function words(i){let [note,a,b]=data[i];return '<div class="text"><p class="journal">'+note+'</p><div class="quotes"><div><b>小满</b><span>'+a+'</span></div><div><b>阿远</b><span>'+b+'</span></div></div></div>'}
+function zoom(i){big.querySelector('div').innerHTML=draw(i,'large');big.showModal()}
+function select(i){index=(i+3)%3;show(0)}
+function show(n){
+ page=n
+ document.querySelectorAll('nav button').forEach((b,i)=>{b.classList.toggle('on',i===n);b.setAttribute('aria-pressed',i===n)})
+ if(n===0){
+ main.innerHTML='<div class="line">'+date+'<div class="dots">'+data.map((_,i)=>'<button aria-label="第'+(i+1)+'张" class="'+(i===index?'active':'')+'" onclick="select('+i+')"></button>').join('')+'</div></div>'+photo(index)+words(index)
+ let el=main.querySelector('.photo'),x,y
+ el.ontouchstart=e=>{x=e.touches[0].clientX;y=e.touches[0].clientY}
+ el.ontouchend=e=>{const t=e.changedTouches[0],d=t.clientX-x;if(Math.abs(d)>36&&Math.abs(d)>Math.abs(t.clientY-y)){if(e.cancelable)e.preventDefault();select(index+(d>0?-1:1))}}
+ }else if(n===1){
+ main.innerHTML='<div class="line">'+date+'</div><div class="grid">'+data.map(([s],i)=>'<button onclick="select('+i+')">'+draw(i,'thumb'+i)+'<span>'+s.split('。')[0]+'。</span></button>').join('')+'</div>'
+ }else{
+ main.innerHTML='<div class="story"><div class="top"><h1>多坐了一站</h1>'+date+'</div>'+data.map((_,i)=>'<figure>'+photo(i)+words(i)+'</figure>').join('')+'</div>'
+ }
+ window.scrollTo(0,0)
+}
+document.onkeydown=e=>{if(page===0&&!opts.open&&!big.open&&['ArrowLeft','ArrowRight'].includes(e.key))select(index+(e.key==='ArrowLeft'?-1:1))}
+function reset(){custom.forEach(u=>URL.revokeObjectURL(u));custom=[];index=0;opts.close();show(page)}
+document.querySelector('#files').onchange=e=>{let files=Array.from(e.target.files).slice(0,3);if(!files.length)return;reset();custom=files.map(f=>URL.createObjectURL(f));e.target.value='';show(page)}
+show(0)
+</script></html>
