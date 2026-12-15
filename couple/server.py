@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .album import book
-from . import canvas, revisit
+from . import canvas, revisit, backup
 from .binding import Pairing
 from .story import Story, maintain
 from .daily import organize_days
@@ -66,6 +66,7 @@ def create(store, pairing=None, *, device_config=None):
         from .setup import mount
         mount(app, device_config)
         revisit.mount(app, store)
+        backup.mount(app, store)
     app.add_middleware(
         TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"]
     )

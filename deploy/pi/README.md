@@ -66,6 +66,21 @@ push 和 rollback 都可以指定 --dir 指向用户主目录下的另一个安�
 
 ## 后续版本
 
-- v0.3 由 Agent 按回忆内容选择分享时机，支持静默、去重与间隔限制，优先发送局域网页面链接。
-- v0.4 支持迁移、备份校验和恢复演练，远程访问单独授权。
 - v1.0 提供可写入存储卡的树莓派系统镜像，首次启动生成设备独有凭据，完成配网后进入向导。
+
+## v0.3 局域网分享与回忆
+
+微信里可以请拾光发时光、相册或故事页面。页面链接仅供家中网络使用。模型配置及微信绑定完成后，在两人空间进入「主动回忆」，按成员开启，默认关闭。每天 19 至 21 点间检查往年今天和每隔整百天的经历，nanobot 可以跳过。每人两次尝试至少间隔七天，同一天的经历只分享一次。微信不在线或不接受主动消息时可能无法送达。
+
+## v0.4 本地备份与换机
+
+在设备设置或两人空间点「下载回忆备份」。也可在电脑项目根目录执行 python -m couple.backup export shiguang.zip --home data 。备份未加密，含照片、声音、成员资料和共享记录，请妥善保管。只恢复自己可信的备份。微信登录、设备密码和模型配置留在各自设备上。
+
+将文件放到目标树莓派的 ~/shiguang/state/shiguang.zip，确保有足够空间容纳解包和旧数据副本。在 ~/shiguang 目录执行以下命令。恢复会整体替换目标回忆，保留该设备的微信绑定并关闭主动推送。新设备需要配置模型和扫码。
+
+    docker compose run --rm --no-deps journal python -m couple.backup verify /state/shiguang.zip
+    docker compose stop journal
+    docker compose run --rm --no-deps journal python -m couple.backup restore /state/shiguang.zip --replace-offline
+    docker compose start journal
+
+已存在的数据库会先导出为 state/journal/before-*.zip。回退时使用相应文件替换命令中的 /state/shiguang.zip。恢复过程请保持服务停止。完成后检查照片、故事、相册以及绑定成员。

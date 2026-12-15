@@ -52,6 +52,7 @@ export function DeviceSetup({done, configured, back}:{
         <button className="primary" disabled={busy}>{busy?"正在测试连接…":"测试并保存"}</button>
       </form>
     </>}
+    {!configured&&!settings&&<div><a className="modelLink" href="/setup/backup" download>下载回忆备份</a></div>}
     {error&&<p role="alert">{error}</p>}
     {configured&&<button disabled={busy} onClick={back}>返回两人空间</button>}
   </section>

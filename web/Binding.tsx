@@ -105,6 +105,7 @@ export function Binding(){
        {members.some(m=>!m.identified)&&<p>请在刚绑定的微信里用语音或文字告诉拾光你的名字。</p>}
        {members.length<2&&<button className="primary" disabled={busy} onClick={()=>connect()}>{busy?"正在连接微信…":members.length?"邀请另一半":"生成微信绑定码"}</button>}
        {members.length===2&&<p>在微信发「看看回忆」即可回顾。</p>}
+       {configured&&<div><a className="modelLink" href="/setup/backup" download>下载回忆备份</a></div>}
        {configured&&members.length>0&&<div>
         {enabled?<><p>仅在晚上 7 至 9 点，每人至少间隔 7 天。</p>
           {members.map(m=><label className="row" key={m.slot}>{m.label} · 主动回忆<input type="checkbox" checked={enabled.includes(m.slot)} disabled={busy} onChange={()=>preferences(m)}/></label>)}</>
