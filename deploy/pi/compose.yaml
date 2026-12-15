@@ -1,0 +1,32 @@
+services:
+  journal:
+    image: shiguang:pi-runtime
+    user: "1000:1000"
+    working_dir: /app
+    restart: unless-stopped
+    init: true
+    mem_limit: 1900m
+    shm_size: 256m
+    ports: ["0.0.0.0:8766:8766"]
+    environment:
+      HOME: /state
+      PYTHONDONTWRITEBYTECODE: "1"
+      TZ: Asia/Shanghai
+      PATH: /build/pyenv/bin:/usr/local/bin:/usr/bin:/bin
+      COUPLE_HOME: /state/journal
+      COUPLE_CONFIG: /state/models.json
+      SHIGUANG_CHROMIUM: /usr/bin/chromium
+      OPENBLAS_NUM_THREADS: "1"
+    volumes:
+      - ./app:/app:ro
+      - ./state:/state
+      - ./keys/admin:/keys/admin:ro
+      - ./keys/tls.key:/keys/tls.key:ro
+      - ./keys/tls.crt:/keys/tls.crt:ro
+      - ./python:/build/python:ro
+      - ./pyenv:/build/pyenv:ro
+    command: ["python","-u","serve.py"]
+    logging:
+      options:
+        max-size: 4m
+        max-file: "2"

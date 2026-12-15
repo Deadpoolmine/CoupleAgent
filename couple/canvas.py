@@ -382,6 +382,7 @@ def export(store, draft, *, preview=None):
     if preview is not None and not 0<=preview<=len(sheet_groups(draft["pages"])):
         raise ValueError("预览页码超出范围")
     check(store, draft)
+    import os
     from playwright.sync_api import sync_playwright
 
     # Serve only the local bundle and this draft's photos, without a running server.
@@ -407,7 +408,7 @@ def export(store, draft, *, preview=None):
             request.abort()
 
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(channel="msedge" if sys.platform == "win32" else None)
+        browser = pw.chromium.launch(executable_path=os.getenv("SHIGUANG_CHROMIUM"),channel="msedge" if sys.platform == "win32" else None)
         page = browser.new_page()
         page.route("**/*", serve)
         page.goto(origin + "/render-book")
