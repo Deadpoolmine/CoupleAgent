@@ -9,6 +9,7 @@ from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from .weixin import listen
+from .revisit import member_id
 
 
 def channel_for(folder, account):
@@ -126,6 +127,7 @@ class Pairing:
         return [
             {
                 "slot": s,
+                **({"member":member_id(row["folder"])} if hasattr(self.store,"local_base") else {}),
                 "label": row["name"] or f"成员 {s}",
                 "role": row["role"] or "",
                 "identified": bool(row["name"]),
@@ -264,6 +266,8 @@ class Pairing:
                 raise HTTPException(404, "成员不存在。")
             await self.stop(slot)
             with self.store.db() as db:
+                if hasattr(self.store,"local_base"):
+                    db.execute("UPDATE revisit SET enabled=0 WHERE account=?", (row["account"],))
                 db.execute("DELETE FROM members WHERE slot=?", (slot,))
             import shutil
 

@@ -142,6 +142,13 @@ async def dispatch(store, members, msg, cfg, recorded=None, photos=None):
     tools.register(message)
     from .album_tools import register_album_tools
     register_album_tools(tools,store,message)
+    if getattr(store, "local_base", ""):
+        def page_link(page):
+            suffix = {"时光": "", "相册": "#album", "故事": "#story"}.get(page)
+            if suffix is None:
+                return "页面不存在"
+            return store.local_base + suffix
+        tools.register(JournalTool("page_link", "获取家中 Wi-Fi 下的拾光页面链接，原样回复给本人。仅在明确要求转发时才用 message 发给另一半。", {"page":"时光、相册或故事三选一"}, page_link))
     async def send_album_pdf():
         return await message.execute("self", "", ["album"])
     tools.register(JournalTool("send_album_pdf",

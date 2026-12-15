@@ -51,6 +51,17 @@ export function Library({rows,open}:Props){
    const timer=window.setInterval(refresh,8000);
    return ()=>{active=false;clearInterval(timer)};
  },[version]);
+ useEffect(()=>{
+   if(!days||!rows.length||!location.hash.startsWith("#memory="))return;
+   const key=new URLSearchParams(location.hash.slice(1)).get("memory");
+   const memory=days.flatMap(d=>d.memories).find(m=>m.id===key);
+   const row=rows.find(r=>r.id===memory?.sources[0]);
+   history.replaceState(null,"",location.pathname);
+   if(row&&memory){
+     pickYear(row.date.slice(0,4));
+     open(rows.find(r=>memory.sources.includes(r.id)&&r.kind==="image")??row,memory.sources,memory.text);
+   }
+ },[days,rows,open]);
  if(!days&&!error)return null;
  const index=new Map(rows.map(r=>[r.id,r]));
  const resolve=(ids:string[])=>ids.flatMap(id=>index.get(id)??[]);

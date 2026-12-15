@@ -27,7 +27,7 @@ function App() {
   const [data, save] = useState<Entry[]>([]),
     [loading, load] = useState(true);
   const [printing,printMode]=useState(false);
-  const [page, change] = useState(0),
+  const [page, change] = useState(location.hash==='#album'?1:location.hash==='#story'?2:0),
 
     [busy, setBusy] = useState(false);
   const [body,setBody]=useState("");
@@ -56,6 +56,7 @@ function App() {
     previous.current=page;
   },[page]);
   const go = (p: number) => {
+    history.replaceState(null,"",location.pathname+["","#album","#story"][p]);
     change(p);showCanvas(false);
     printMode(p===2&&picking);
     if(p!==1){pick(false)}

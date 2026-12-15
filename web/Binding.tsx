@@ -4,7 +4,7 @@ import {ScanLine, UsersRound} from "lucide-react";
 import {Modal} from "./Reader";
 import {request} from "./api";
 
-type Member={label:string;role:string;identified:boolean;online:boolean;slot:number};
+type Member={member?:string;label:string;role:string;identified:boolean;online:boolean;slot:number};
 type Scan={id:string;qr:string;verify:boolean;wrong:boolean};
 
 export function Binding(){
@@ -18,6 +18,16 @@ export function Binding(){
  useEffect(()=>{
    request("/setup/status").then(r=>r.json()).then(data=>setConfigured(data.configured)).catch(()=>{});
  },[]);
+ const [enabled,setEnabled]=useState<number[]>();
+ async function preferences(m?:Member){
+   setBusy(true);
+   try{
+     const res=m?await request("/setup/revisit/"+m.slot,"POST",{member:m.member,enabled:!enabled?.includes(m.slot)}):await request("/setup/revisit");
+     setEnabled(await res.json());
+     setNote("");
+   }catch{setNote("无法更新，请重新打开设置。")}
+   finally{setBusy(false)}
+ }
  const epoch=useRef(0);
  const timer=useRef<number>(0);
  useEffect(()=>{
@@ -33,6 +43,7 @@ export function Binding(){
    return ()=>{active=false;clearInterval(tick)};
  },[open]);
  function close(){
+   setEnabled(undefined);
    setEditing(false);
    epoch.current++;
    clearTimeout(timer.current);
@@ -65,6 +76,7 @@ export function Binding(){
  async function remove(member:Member){
    if(!confirm("解除"+member.label+"的微信绑定？已保存的回忆会保留。"))return;
    setBusy(true);
+   setEnabled(undefined);
    try{setMembers(await(await request("/binding/member/"+member.slot,"DELETE")).json());setNote("已解除绑定。")}
    catch{setNote("暂时无法解除绑定，请重试。")}
    finally{setBusy(false)}
@@ -93,6 +105,11 @@ export function Binding(){
        {members.some(m=>!m.identified)&&<p>请在刚绑定的微信里用语音或文字告诉拾光你的名字。</p>}
        {members.length<2&&<button className="primary" disabled={busy} onClick={()=>connect()}>{busy?"正在连接微信…":members.length?"邀请另一半":"生成微信绑定码"}</button>}
        {members.length===2&&<p>在微信发「看看回忆」即可回顾。</p>}
+       {configured&&members.length>0&&<div>
+        {enabled?<><p>仅在晚上 7 至 9 点，每人至少间隔 7 天。</p>
+          {members.map(m=><label className="row" key={m.slot}>{m.label} · 主动回忆<input type="checkbox" checked={enabled.includes(m.slot)} disabled={busy} onChange={()=>preferences(m)}/></label>)}</>
+          :<button className="modelLink" disabled={busy} onClick={()=>preferences()}>主动回忆</button>}
+       </div>}
        {configured&&<button className="modelLink" disabled={busy} onClick={()=>setEditing(true)}>模型设置</button>}
       </>}
    </section>}

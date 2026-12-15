@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .album import book
-from . import canvas
+from . import canvas, revisit
 from .binding import Pairing
 from .story import Story, maintain
 from .daily import organize_days
@@ -47,9 +47,13 @@ def create(store, pairing=None, *, device_config=None):
         store.story = Story(store)
         storyteller = asyncio.create_task(maintain(store.story))
         worker = asyncio.create_task(organize_days(store))
+        reminders = asyncio.create_task(revisit.maintain(store)) if device_config else None
         try:
             yield
         finally:
+            if reminders:
+                reminders.cancel()
+                await asyncio.gather(reminders, return_exceptions=True)
             storyteller.cancel()
             worker.cancel()
             await asyncio.gather(worker, storyteller, return_exceptions=True)
@@ -61,6 +65,7 @@ def create(store, pairing=None, *, device_config=None):
     if device_config is not None:
         from .setup import mount
         mount(app, device_config)
+        revisit.mount(app, store)
     app.add_middleware(
         TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"]
     )

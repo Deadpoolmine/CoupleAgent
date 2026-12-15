@@ -5,9 +5,10 @@ import os
 from pathlib import Path
 import uvicorn
 from fastapi import Response
+from couple.revisit import local_base
 from couple.server import create,Runtime
 
-app=create(Runtime(os.environ["COUPLE_HOME"]), device_config=Path(os.environ["COUPLE_CONFIG"]))
+store=Runtime(os.environ["COUPLE_HOME"])
 auth=b"Basic "+base64.b64encode(b"shiguang:"+Path("/keys/admin").read_bytes().strip())
 
 network = os.getenv("PI_READ_NETWORK")
@@ -15,6 +16,10 @@ lan = ipaddress.ip_network(network) if network else None
 hosts = set(os.getenv("PI_READ_HOSTS","").lower().split(","))
 if lan and (not lan.is_private or lan.is_loopback or not hosts - {""}):
     raise ValueError("Configure a private LAN and device host names")
+
+
+store.local_base = local_base(os.getenv("PI_READ_HOSTS",""),lan)
+app=create(store, device_config=Path(os.environ["COUPLE_CONFIG"]))
 
 
 def local_view(request):
