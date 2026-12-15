@@ -11,6 +11,8 @@ services:
     ports: ["${PI_BIND:-0.0.0.0}:${PI_PORT:-8766}:8766"]
     environment:
       HOME: /state
+      PI_READ_NETWORK: "${PI_READ_NETWORK:-}"
+      PI_READ_HOSTS: "${PI_READ_HOSTS:-}"
       PYTHONDONTWRITEBYTECODE: "1"
       TZ: Asia/Shanghai
       PATH: /build/pyenv/bin:/usr/local/bin:/usr/bin:/bin
