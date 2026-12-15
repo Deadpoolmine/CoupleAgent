@@ -1,13 +1,14 @@
 services:
   journal:
-    image: shiguang:pi-runtime
-    user: "1000:1000"
+    image: ${PI_RUNTIME:-shiguang:pi-0.2}
+    build: .
+    user: "${PI_UID:-1000}:${PI_GID:-1000}"
     working_dir: /app
     restart: unless-stopped
     init: true
     mem_limit: 1900m
     shm_size: 256m
-    ports: ["0.0.0.0:8766:8766"]
+    ports: ["${PI_BIND:-0.0.0.0}:${PI_PORT:-8766}:8766"]
     environment:
       HOME: /state
       PYTHONDONTWRITEBYTECODE: "1"
@@ -23,9 +24,14 @@ services:
       - ./keys/admin:/keys/admin:ro
       - ./keys/tls.key:/keys/tls.key:ro
       - ./keys/tls.crt:/keys/tls.crt:ro
-      - ./python:/build/python:ro
-      - ./pyenv:/build/pyenv:ro
     command: ["python","-u","serve.py"]
+    healthcheck:
+      test: ["CMD", "python", "/app/check.py"]
+      interval: 45s
+      start_period: 60s
+      start_interval: 5s
+      timeout: 12s
+      retries: 3
     logging:
       options:
         max-size: 4m
