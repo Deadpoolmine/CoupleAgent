@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.pytest_cache/
+data/
+*.log
+.env
+*.local.json
+.agent/
+.ruff_cache/
+.venv-memu/

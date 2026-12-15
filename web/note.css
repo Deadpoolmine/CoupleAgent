@@ -1,0 +1,45 @@
+
+dialog.detailPage.journal{background:white;color:#282a2e}
+dialog.journal::backdrop{background:#f8f8fae0}
+.journal .detailTop{flex:none;border:0}
+.notePage{overflow-y:auto;overscroll-behavior:contain;width:100%;margin:0 auto;max-width:680px;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+.noteMedia{position:relative}
+.journal .noteMedia .swiper{height:auto;width:100%}
+.noteMedia .swiper-slide{height:auto;display:block;overflow:hidden}
+.noteMedia .swiper-zoom-container{height:min(116vw,56dvh,640px)}
+.noteCount{position:absolute;z-index:2;right:14px;top:14px;border-radius:18px;background:#ffffffe0;padding:5px 11px;font:500 12px var(--type);pointer-events:none}
+.journal .noteArrow{position:absolute;top:calc(50% - 22px);z-index:2;background:#ffffffdc;width:40px;box-shadow:0 2px 12px #30364212}
+.noteArrow.previous{left:10px}.noteArrow.next{right:10px}
+.journal .noteArrow:disabled{display:none}
+@media(hover:none){.journal .noteArrow{display:none}}
+.noteDots{display:flex;justify-content:center}
+.journal .noteDots button{padding:0;width:16px;min-height:30px}
+.noteDots button:after{content:"";width:6px;height:6px;background:#dedee0;border-radius:50%}
+.noteDots button[aria-current=true]:after{background:#537f94}
+.noteCopy{padding:0 22px;overflow-wrap:anywhere;white-space:pre-wrap}
+.noteCopy p{margin:16px 0;font:400 16px/1.85 var(--type);color:#26292e;letter-spacing:.02em}
+.noteCopy p+p{color:#666973;font-size:15px}
+
+.journal .notePage{border:0;margin:0 auto}
+.catNote{margin:8px 16px 0;background:#eaf5fa;border-radius:20px;padding:18px 22px 14px;color:#304954;text-align:left}
+.catNote p{white-space:pre-wrap;overflow-wrap:anywhere;margin:15px 0 12px;font:550 clamp(18px,4.8vw,23px)/1.75 var(--type);letter-spacing:.025em;user-select:text}
+.catNote .voiceLine{display:flex;align-items:center;gap:12px;padding-top:8px;border-top:1px solid #355a6c22;min-height:53px}
+.voiceLine a{font-size:13px}
+.voiceLine time{font:500 12px var(--type);font-variant-numeric:tabular-nums;color:#395b6c}
+.journal .voiceLine button{width:40px;min-height:44px;background:transparent;color:#28546a;padding:0}
+.journal .voiceLine button svg{width:17px;height:17px}
+.waveHost{cursor:pointer;min-width:0;flex:1;padding:10px 0}
+.journal .noteMedia:has(.swiper-slide-active .catNote) .noteCount{background:none;right:24px;top:22px;color:#506d7b}
+.journal .noteMedia:has(.swiper-slide-active .catNote) .noteArrow{top:20px;width:32px;min-height:32px;box-shadow:none;background:none}
+.journal .noteMedia:has(.swiper-slide-active .catNote) .previous{left:auto;right:112px}
+.journal .noteMedia:has(.swiper-slide-active .catNote) .next{right:84px}
+.life .chapterBody{display:block;text-align:left;padding:0;font:400 16px/1.9 var(--type);white-space:pre-wrap;color:var(--ink);margin:16px 0}
+
+.catNote .waveHost{box-sizing:border-box;height:44px;overflow:hidden}
+.catNote .waveHost>div{height:24px;min-height:0}
+
+dialog.detailPage.journal{white-space:normal;line-height:normal}
+.journal .detailTop{margin:0 auto}
+.journal .notePage{flex:1;min-height:0}
+.catNote .waveHost{white-space:normal;line-height:0}
+

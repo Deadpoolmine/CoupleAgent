@@ -1,0 +1,71 @@
+@font-face{
+ font-family:Inter;src:url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
+ font-style:normal;font-weight:100 900;font-display:swap
+}
+:root{
+ --surface-base:#000;--paper:#fefefd;--ink:#1d1c27;--body:#5c5b60;--muted:#666571;
+ --accent:#f2b5d7;--line:#0c110f1a;--overlay:#1b1b1c;--danger:#ecc6b6;
+ --type:Inter,"PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+ --serif:var(--type)
+}
+body,body:has(.coast){background:var(--surface-base);color:var(--body);font:300 14px/1.7 var(--type)}
+#root{background:var(--paper);min-height:100dvh;padding-top:env(safe-area-inset-top)}
+#root *,dialog *{letter-spacing:normal}
+button,a,.moment{transition:none}
+.templates button svg{color:var(--ink)}
+:where(p,.passage){text-wrap:pretty}
+:where(time,.stamp,.yearBar,.pager){font-variant-numeric:tabular-nums}
+h1,.albumBar h1,.life h1,.studio .albumBar h1,.yearBar button[aria-pressed=true]{font:700 42px/1.2 var(--type);color:var(--ink);text-wrap:balance}
+h2,.photoDay h2,.life h2{font:700 24px/1.4 var(--type);color:var(--ink);text-wrap:balance}
+header{padding:24px 32px;margin-bottom:16px}
+header b{font:700 22px var(--type);gap:8px;color:var(--ink)}
+header b svg{color:var(--ink);width:28px;height:28px}
+header>button.pair{border:1px solid var(--line);border-radius:22px;height:44px;padding:0 16px;color:var(--body);font-size:14px}
+nav{gap:32px}
+nav button,.yearBar button,.photoDay .wall time,.templates small,.life .printLink,.resume,.desk .row button,.sources b,.printLink,.shareTray span,.studio figcaption{color:var(--muted)}
+nav .on,button:hover,label:hover,a:hover,.yearBar button:hover{color:var(--ink)}
+nav .on:after{background:var(--accent);width:24px;left:calc(50% - 12px);height:4px;border-radius:4px}
+.yearBar{gap:24px;border-bottom:0;margin-bottom:24px;padding:0}
+.yearBar button{font-size:16px;font-weight:400}
+.yearBar button[aria-pressed=true]:after{display:none}
+.masonry{column-gap:16px}
+.moment{border:1px solid var(--line);border-radius:14px;background:var(--paper);box-shadow:none;color:var(--ink)}
+.moment:hover{box-shadow:none;background:var(--paper);border-color:#9e9ea7}
+.moment .stamp,.moment .credit,.moment .passage,.moment.paper .passage{margin:12px 16px 0;gap:4px}
+.moment .stamp time{font:600 12px/16px var(--type);color:var(--body);font-variant-numeric:tabular-nums}
+.moment .passage,.moment.paper .passage,.life p,.detailBody p,.detailBody p:first-child{font:300 14px/24px var(--type);color:var(--ink)}
+.moment .credit{margin-bottom:16px;font:400 12px/16px var(--type);color:var(--muted)}
+.albumBar{padding:8px 0;gap:8px;background:var(--paper);backdrop-filter:none}
+.photoDay h2,.life .opening,.sources button{border-color:var(--line)}
+.photoDay .wall img,.photoDay .wall button,.templates canvas,.sortRow,dialog,.shareTray{border-radius:14px}
+.albumBar .primary,button.primary,.albumBar button.primary,.photoDay .wall button[aria-pressed=true] span{background:var(--accent);color:var(--ink);border:none;border-radius:22px;font-weight:600}
+button.primary:hover,.albumBar button.primary:hover{background:#f3bcdb;color:var(--ink)}
+button:disabled,.pager button:disabled{opacity:.5;cursor:not-allowed}
+.templates button[aria-pressed=true] canvas{outline:2px solid var(--accent);outline-offset:2px}
+:focus-visible,.moment:focus-visible,button:focus-visible{outline:2px solid var(--accent)!important;outline-offset:2px!important}
+dialog,.sortRow,input,select,textarea{background:var(--paper);color:var(--ink);font-family:var(--type)}
+dialog::backdrop{background:#1b1b1c99;backdrop-filter:none}
+dialog button.removeEntry{background:var(--danger);color:var(--ink);border-radius:22px;padding:0 16px}
+.detailPage .pager button{border:1px solid var(--line);background:var(--paper)}
+.detailBody audio,.desk input{accent-color:var(--ink)}
+@media(min-width:1500px){
+ header,main.timeline:has(.diary),main.album{max-width:1520px}
+ .masonry,.photoDay .wall{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media(max-width:768px){
+ header{padding:16px;margin-bottom:8px}
+ header>button.pair{padding:0 12px;font-size:13px}
+ nav{background:var(--paper);border-top:1px solid var(--line);box-shadow:none;backdrop-filter:none;padding:8px 0 calc(8px + env(safe-area-inset-bottom));gap:0}
+ nav button{gap:4px}
+ nav .on{color:var(--ink)}
+ nav .on:after{display:block;top:-8px;bottom:auto}
+ .yearBar{gap:16px;margin-bottom:16px}
+ .masonry{column-gap:12px}
+ .moment .stamp,.moment .credit,.moment .passage,.moment.paper .passage{margin:12px 12px 0}
+ .moment .credit{margin-bottom:12px}
+ .photoDay .wall{gap:16px 8px}
+ .albumBar .primary{padding:0 12px}
+ .studio .albumBar h1{font-size:24px}
+ .templates{gap:20px 16px}
+}
+@media(max-width:360px){.albumBar h1{font-size:32px}}

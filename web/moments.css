@@ -1,0 +1,60 @@
+
+:root{--paper:#f7f6f3;--ink:#242320;--accent:#893526;--type:"Inter","Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;--serif:var(--type)}
+body{font-family:var(--type);-webkit-font-smoothing:antialiased}
+header{padding:22px 32px;max-width:1176px;margin-bottom:10px}
+header b{font:600 22px/1 var(--type);letter-spacing:.07em}
+header b svg{color:var(--accent);width:29px;height:29px}
+header>button.pair{border:0;border-radius:4px;padding:0;font-size:13px;letter-spacing:0}
+nav button{font-size:15px;color:#716e68}
+nav .on{font-weight:600;color:var(--ink)}
+nav .on:after{background:var(--accent);height:2px}
+main.timeline:has(.diary),main.album{max-width:1176px;padding:0 32px 110px}
+.timeline .diary{border:none;padding:0;margin:0}
+.yearBar{display:flex;align-items:baseline;gap:22px;overflow:auto;margin:0 0 22px;padding:0 0 13px;border-bottom:1px solid #d6d4cf}
+.yearBar button,.photoDay h2{font:500 18px/1.1 var(--type);letter-spacing:-.04em;color:#75736e}
+.yearBar button[aria-pressed=true],.photoDay h2{font-size:40px;font-weight:600;color:var(--ink);letter-spacing:-.055em}
+.yearBar button[aria-pressed=true]::after{content:"";display:inline-block;width:6px;height:6px;margin-left:5px;background:var(--accent);border-radius:50%}
+.masonry{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:2px;column-gap:18px;align-items:start}
+.moment{overflow:hidden;grid-row-end:span 100;display:flex;flex-direction:column;align-items:stretch;text-align:left;color:var(--ink);background:#fff;border-radius:7px;box-shadow:0 0 0 1px #2624200c;transition:box-shadow .2s}
+.moment img{width:100%;max-height:365px;object-fit:cover}
+.moment .stamp,.moment .credit{display:flex;align-items:center;gap:6px;margin:16px 17px 0;color:#787571;font:12px/1.4 var(--type)}
+.moment .stamp time{display:block;min-height:0;padding:0;margin:0 auto 0 0;font:600 12px/1.3 var(--type);color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.moment .passage{margin:10px 17px 0;font:400 15px/1.75 var(--type);white-space:pre-line;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.moment.paper .passage{margin-top:20px;font-size:16px}
+.moment .credit{margin:16px 17px 17px;color:#706e68}
+.moment:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(hover:hover){.moment:hover{color:var(--ink);box-shadow:0 3px 16px #28231414}}
+.albumBar h1,.life h1,.canvas h1{font:600 29px/1.35 var(--type);letter-spacing:.02em;text-align:left}
+.albumBar .primary{background:var(--ink);border-radius:5px;padding:0 17px;color:white;font-size:14px}
+.albumBar .row{gap:18px}
+.photoDay h2{font-size:26px;margin:12px 0 16px;border-bottom:1px solid #dad7d0;padding-bottom:12px}
+.photoDay .wall{gap:20px 12px}
+.photoDay .wall button{aspect-ratio:auto;border-radius:0;text-align:left}
+.photoDay .wall img{aspect-ratio:1;height:auto;border-radius:4px}
+.photoDay .wall time{font:500 12px/1.3 var(--type);letter-spacing:.04em;color:#575550;margin:9px 0 0}
+.canvas figure{background:white;box-shadow:0 1px 6px #201e190a;padding:6%}
+.canvas figcaption,.life p{font:400 16px/1.95 var(--type);letter-spacing:.01em}
+.canvas time,.life h2{font:500 15px/1.5 var(--type)}
+.life h1{margin:10px 0 22px}
+@media(max-width:960px){.masonry{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:768px){
+ header{padding:12px 18px;margin-bottom:8px}
+ nav{background:#faf9f7f5;padding:6px 0 calc(8px + env(safe-area-inset-bottom))}
+ nav button{gap:3px;font-size:12px}
+ nav .on{color:var(--accent)}
+ main.timeline:has(.diary),main.album{padding:0 16px calc(105px + env(safe-area-inset-bottom))}
+ .albumBar{min-height:60px}
+ .albumBar h1{font-size:25px}
+ .photoDay .wall{gap:16px 7px}
+}
+@media(max-width:700px){
+ .masonry{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
+ .yearBar{gap:18px;margin-bottom:16px;padding-bottom:8px}
+ .yearBar button[aria-pressed=true]{font-size:35px}
+ .moment img{max-height:62vw}
+ .moment .stamp,.moment .passage,.moment.paper .passage,.moment .credit{margin-left:13px;margin-right:13px}
+ .moment .stamp{margin-top:13px;min-height:16px}
+ .moment.paper .passage{margin-top:14px}
+ .moment .passage,.moment.paper .passage{font-size:14px;line-height:1.7}
+ .moment .credit{margin-top:14px;margin-bottom:14px}
+}

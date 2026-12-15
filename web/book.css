@@ -1,0 +1,29 @@
+.studio{max-width:880px;margin:auto}
+.studio .albumBar{gap:9px}
+.studio .albumBar h1{margin-right:auto;font-size:21px}
+.studio .albumBar button{font-size:14px;display:flex;align-items:center;justify-content:center}
+.studio .albumBar button:first-child{justify-content:flex-start;min-width:30px}
+.studio canvas{width:100%;display:block;aspect-ratio:210/297;box-shadow:0 4px 15px #34261416}
+.studio figure{max-width:530px;margin:20px auto 35px}
+.studio figcaption{text-align:center;font-size:13px;color:#746e66;margin-top:10px}
+.templates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 18px;padding:12px 3px}
+.templates button{align-self:start;min-width:0}
+.templates button[aria-pressed=true] canvas{outline:2px solid #8b3126;outline-offset:3px}
+.templates button span{display:flex;gap:4px;align-items:center;font-size:15px;margin-top:12px}
+.templates small{font-size:12px;color:#6e6c69;margin-left:auto}
+.templates svg,.resume{color:var(--accent)}
+.sortRow{display:grid;position:relative;grid-template-columns:29px 25% minmax(0,1fr);gap:9px;margin:16px 0;padding:14px 10px 4px;background:white;border-radius:8px}
+.sortRow>img{width:100%;height:116px;object-fit:cover}
+.sortRow textarea{font:14px/1.65 var(--type);margin:0;height:116px;min-height:0;resize:vertical;width:100%;padding:8px}
+.sortRow .actions{grid-column:1/-1;display:flex;justify-content:space-evenly;font-size:13px}
+.sortRow .actions svg{vertical-align:middle;margin-right:2px}
+.sortRow .handle{touch-action:none;min-width:0;cursor:grab}
+.sortRow .wall{grid-column:1/-1;margin-bottom:12px}
+.sortRow .wall span{position:static;grid-column:1/-1;color:var(--ink);background:none;width:auto;border:0}
+.trim{position:fixed;inset:0;z-index:50;background:#181818;color:#fff;text-align:center;padding:4vh 12px}
+.trim>div{height:66dvh;position:relative}
+.trim input{width:85%;display:block;margin:15px auto;accent-color:white}
+.trim button{margin:0 16px}
+body:has(.trim){overflow:hidden}
+@media(max-width:800px){.templates{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.templates{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px}.studio .albumBar .primary{padding:0 12px}}

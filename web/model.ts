@@ -1,0 +1,82 @@
+export interface Entry {
+  width?:number; height?:number;
+  id: string;
+  event: string;
+  date: string;
+  author: string;
+  caption: string;
+  note: string;
+  version: number;
+  kind: "audio" | "text" | "image";
+  url: string;
+  original: string;
+  transcript?: string;
+  place?: string;
+  topic?: string;
+
+
+}
+export function groups(data: Entry[]) {
+  const events = new Map<string, Entry[]>();
+  for (const r of [...data].sort((a, b) => b.date.localeCompare(a.date))) {
+    if (!events.has(r.event)) events.set(r.event, []);
+    events.get(r.event)!.push(r);
+  }
+  return [...events.values()];
+}
+export function filter(
+  data: Entry[],
+  month: string,
+  author: string,
+  q: string,
+) {
+  return data.filter(
+    (r) =>
+      r.date.startsWith(month) &&
+      (!author || author === r.author) &&
+      [r.caption, r.note, r.transcript, r.place, r.topic]
+        .join(" ")
+        .toLowerCase()
+        .includes(q.trim().toLowerCase()),
+  );
+}
+export function move(ids: string[], from: number, to: number) {
+  const copy = ids.slice();
+  copy.splice(to, 0, ...copy.splice(from, 1));
+  return copy;
+}
+export function selected(data: Entry[], ids: string[]) {
+  const records = new Map(data.map((r) => [r.id, r]));
+  return [...new Set(ids)].flatMap((id) => records.get(id) ?? []);
+}
+
+
+export function photoDays(data:Entry[]){
+ const days=new Map<string,Entry[]>();
+ for(const r of data){
+   if(r.kind!=="image")continue;
+   if(!days.has(r.date))days.set(r.date,[]);
+   days.get(r.date)!.push(r);
+ }
+ return [...days].sort(([a],[b])=>b.localeCompare(a));
+}
+
+export type Day={date:string;memories:{id:string;text:string;sources:string[]}[]};
+
+export function timelineDays(rows: Entry[], days: Day[]) {
+  const ids = new Set(rows.map(r => r.id));
+  const linked = new Set<string>();
+  const result = new Map<string, Day & {photos: Entry[]}>();
+  for (const {date, memories} of days) {
+    const visible = memories.filter(m => m.sources.every(id => ids.has(id)));
+    if (!visible.length) continue;
+    for (const m of visible) for (const id of m.sources) linked.add(id);
+    result.set(date, {date, memories: visible, photos: []});
+  }
+  for (const [date, photos] of photoDays(rows.filter(r => !linked.has(r.id)))) {
+    const day = result.get(date);
+    if (day) day.photos = photos;
+    else result.set(date, {date, memories: [], photos});
+  }
+  return [...result.values()].sort((a,b) => b.date.localeCompare(a.date));
+}
