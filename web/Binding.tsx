@@ -1,3 +1,4 @@
+import {DeviceSetup} from "./DeviceSetup";
 import React,{useEffect,useRef,useState} from "react";
 import {ScanLine, UsersRound} from "lucide-react";
 import {Modal} from "./Reader";
@@ -12,6 +13,11 @@ export function Binding(){
  const [scan,setScan]=useState<Scan>();
  const [note,setNote]=useState("");
  const [busy,setBusy]=useState(false);
+ const [configured,setConfigured]=useState<boolean>();
+ const [editing,setEditing]=useState(false);
+ useEffect(()=>{
+   request("/setup/status").then(r=>r.json()).then(data=>setConfigured(data.configured)).catch(()=>{});
+ },[]);
  const epoch=useRef(0);
  const timer=useRef<number>(0);
  useEffect(()=>{
@@ -27,6 +33,7 @@ export function Binding(){
    return ()=>{active=false;clearInterval(tick)};
  },[open]);
  function close(){
+   setEditing(false);
    epoch.current++;
    clearTimeout(timer.current);
    if(scan)void request("/binding/pending/"+scan.id,"DELETE").catch(()=>{});
@@ -65,10 +72,13 @@ export function Binding(){
  return <>
   <button className="pair" onClick={()=>setOpen(true)}>
     {members.length?<UsersRound size={18}/>:<ScanLine size={18}/>}
-    <span>{members.filter(m=>m.identified).map(m=>m.label).join(" · ")||(members.length?"两人空间":"扫码绑定")}</span>
+    <span>{configured===false?"设置拾光":members.filter(m=>m.identified).map(m=>m.label).join(" · ")||(members.length?"两人空间":"扫码绑定")}</span>
   </button>
   {open&&<Modal close={close}>
+   {configured===false||editing?<DeviceSetup configured={!!configured} back={()=>setEditing(false)}
+     done={()=>{setConfigured(true);setEditing(false);setNote("模型已连接。")}}/>:
    <section className="pairing">
+    {configured&&members.length<2&&<small>2 / 2</small>}
     <h2>{scan?"用微信扫一扫":"两人空间"}</h2>
     <p>加入后，双方都能在微信查看已有和今后的回忆。</p>
     {note&&<p role="status">{note}</p>}
@@ -83,8 +93,9 @@ export function Binding(){
        {members.some(m=>!m.identified)&&<p>请在刚绑定的微信里用语音或文字告诉拾光你的名字。</p>}
        {members.length<2&&<button className="primary" disabled={busy} onClick={()=>connect()}>{busy?"正在连接微信…":members.length?"邀请另一半":"生成微信绑定码"}</button>}
        {members.length===2&&<p>在微信发「看看回忆」即可回顾。</p>}
+       {configured&&<button className="modelLink" disabled={busy} onClick={()=>setEditing(true)}>模型设置</button>}
       </>}
-   </section>
+   </section>}
   </Modal>}
  </>
 }

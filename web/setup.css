@@ -1,0 +1,9 @@
+.pairing.setup img{width:74px;image-rendering:auto;margin:0 auto 12px}
+.pairing.setup form{display:grid;gap:15px;text-align:left}
+.pairing.setup label{display:grid;gap:6px;font-size:14px;line-height:1.55;color:#514a43}
+.pairing.setup input:not([type=checkbox]){width:100%;min-width:0;box-sizing:border-box;background:#faf9f7;color:#252220;border:1px solid #e2ded9;padding:12px;border-radius:12px;font:inherit;font-size:16px}
+.pairing.setup .choice{display:flex;align-items:flex-start;gap:10px}
+.pairing.setup .choice input{flex:none;margin:2px 0;width:18px;height:18px;accent-color:#473e38}
+.pairing.setup [role=alert]{color:#923e27}
+.pairing.setup .primary{margin:0 0 8px}
+.pairing .modelLink{margin-top:16px;color:#675b50;font-size:14px}

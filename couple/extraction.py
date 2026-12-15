@@ -337,7 +337,7 @@ class Library:
 
     async def process_images(self, candidates=None):
         enabled = (self.store.path.parent / "allow-remote-previews").is_file()
-        cfg = route("default", allow_remote_preview=enabled)
+        cfg = route("default", allow_remote_preview=enabled, preview=True)
         if not cfg:
             return
         vision = PreviewVision(self.store, cfg)

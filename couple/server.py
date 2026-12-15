@@ -34,7 +34,7 @@ class Album(BaseModel):
     versions: dict[str, int] = {}
 
 
-def create(store, pairing=None):
+def create(store, pairing=None, *, device_config=None):
     pairing = pairing or Pairing(store)
 
     @asynccontextmanager
@@ -58,6 +58,9 @@ def create(store, pairing=None):
 
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     pairing.mount(app)
+    if device_config is not None:
+        from .setup import mount
+        mount(app, device_config)
     app.add_middleware(
         TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"]
     )

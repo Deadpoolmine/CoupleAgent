@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 import httpx
 
 
-def route(name="memory_extraction", *, allow_remote_preview=False):
+def route(name="memory_extraction", *, allow_remote_preview=False, preview=False):
     port = os.getenv("COUPLE_MODEL_PORT")
     if port and os.getenv("COUPLE_MODEL"):
         return dict(
@@ -25,6 +25,10 @@ def route(name="memory_extraction", *, allow_remote_preview=False):
     cfg = config["models"]["routes"].get(name)
     if not cfg or not cfg.get("endpoint"):
         return None
+    if config.get("device_setup") == 1:
+        if preview and not config.get("photos"):
+            return None
+        return cfg
     if (
         urlsplit(cfg["endpoint"]).hostname not in {"localhost", "127.0.0.1", "::1"}
         and not (name == "default" and allow_remote_preview)

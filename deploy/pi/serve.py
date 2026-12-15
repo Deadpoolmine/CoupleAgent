@@ -7,7 +7,7 @@ import uvicorn
 from fastapi import Response
 from couple.server import create,Runtime
 
-app=create(Runtime(os.environ["COUPLE_HOME"]))
+app=create(Runtime(os.environ["COUPLE_HOME"]), device_config=Path(os.environ["COUPLE_CONFIG"]))
 auth=b"Basic "+base64.b64encode(b"shiguang:"+Path("/keys/admin").read_bytes().strip())
 
 network = os.getenv("PI_READ_NETWORK")
@@ -26,7 +26,7 @@ def local_view(request):
            for k in request.headers):
         return False
     path=request.url.path
-    return (path in {"/","/index.html","/api","/timeline","/story","/binding","/canvas","/coast.jpg","/favicon.ico"}
+    return (path in {"/","/index.html","/api","/timeline","/story","/binding","/setup/status","/canvas","/coast.jpg","/favicon.ico"}
             or path.startswith(("/assets/","/cats/","/asset/")))
 
 
