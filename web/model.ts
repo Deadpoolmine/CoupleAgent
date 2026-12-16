@@ -72,22 +72,34 @@ export function photoDays(data:Entry[]){
  return [...days].sort(([a],[b])=>b.localeCompare(a));
 }
 
-export type Day={date:string;memories:{id:string;text:string;sources:string[]}[]};
+export type Moment={id:string;text:string;sources:string[];versions?:number[]};
+export type Day={date:string;memories:Moment[]};
 
-export function timelineDays(rows: Entry[], days: Day[]) {
-  const ids = new Set(rows.map(r => r.id));
+export function timelineDays(rows: Entry[], days: Day[]):Day[] {
+  const index = new Map(rows.map((r,i)=>[r.id,{row:r,rank:i}]));
   const linked = new Set<string>();
-  const result = new Map<string, Day & {photos: Entry[]}>();
-  for (const {date, memories} of days) {
-    const visible = memories.filter(m => m.sources.every(id => ids.has(id)));
-    if (!visible.length) continue;
-    for (const m of visible) for (const id of m.sources) linked.add(id);
-    result.set(date, {date, memories: visible, photos: []});
+  const result = new Map<string,Day>();
+  function append(date:string, item:Moment){
+    if(!result.has(date))result.set(date,{date,memories:[]});
+    result.get(date)!.memories.push(item);
   }
-  for (const [date, photos] of photoDays(rows.filter(r => !linked.has(r.id)))) {
-    const day = result.get(date);
-    if (day) day.photos = photos;
-    else result.set(date, {date, memories: [], photos});
+  for(const {date,memories} of days){
+    for(const m of memories){
+      if(!m.sources.length || !m.sources.every((id,i)=>{
+        const r=index.get(id)?.row;
+        return r?.date===date && (!m.versions||m.versions[i]===r.version);
+      }))continue;
+      append(date,m);
+      m.sources.forEach(id=>linked.add(id));
+    }
   }
-  return [...result.values()].sort((a,b) => b.date.localeCompare(a.date));
+  // A saved source stays visible until a complete, current event covers it.
+  for(const r of rows){
+    if(linked.has(r.id))continue;
+    const text=r.transcript||r.note||r.caption||(r.kind==="audio"?"语音":"");
+    append(r.date,{id:"raw-"+r.id,text,sources:[r.id]});
+  }
+  const rank=(m:Moment)=>Math.min(...m.sources.map(id=>index.get(id)!.rank));
+  for(const day of result.values())day.memories.sort((a,b)=>rank(a)-rank(b));
+  return [...result.values()].sort((a,b)=>b.date.localeCompare(a.date));
 }

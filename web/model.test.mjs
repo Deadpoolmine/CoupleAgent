@@ -43,15 +43,19 @@ test("photos only, newest date first, one heading per date",()=>{
 });
 
 import { timelineDays } from "./model.ts";
-test("show unlinked photos on their day until a complete memory includes them", () => {
-  const photo = {id:"p",kind:"image",date:"2026-01-02",caption:""};
-  const voice = {...photo,id:"v",kind:"audio"};
-  const data = [photo,voice,{...photo,id:"t",kind:"text",date:"2026-01-01"}];
-  const day = sources => [{date:photo.date,memories:[{id:"m",text:"story",sources}]}];
-  assert.deepEqual(timelineDays(data,[]),[{date:photo.date,memories:[],photos:[photo]}]);
-  assert.deepEqual(timelineDays(data,day(["v"])),[{...day(["v"])[0],photos:[photo]}]);
-  assert.deepEqual(timelineDays(data,day(["v","p"]))[0].photos,[]);
-  assert.deepEqual(timelineDays(data,day(["missing","p"]))[0].photos,[photo]);
+test("raw records remain visible until a current complete event replaces them",()=>{
+ const date="2026-12-16";
+ const voice={date,id:"v",kind:"audio",transcript:"语音原话",version:1};
+ const photo={date,id:"p",kind:"image",caption:"",version:1};
+ const text={date,id:"t",kind:"text",note:"日记",version:1};
+ const data=[voice,photo,text];
+ const event={id:"m",text:"回忆",sources:["v","p"],versions:[1,1]};
+ const render=(rows,memories)=>timelineDays(rows,[{date,memories}])[0].memories;
+ assert.deepEqual(render(data,[]).map(m=>m.text),["语音原话","","日记"]);
+ assert.deepEqual(render(data,[event]).map(m=>m.id),["m","raw-t"]);
+ assert.deepEqual(render([photo,text],[event]).map(m=>m.id),["raw-p","raw-t"]);
+ assert.deepEqual(render([{...voice,version:2,transcript:"修改后"},photo],[event]).map(m=>m.text),["修改后",""]);
+ assert.equal(render([{...voice,transcript:""}],[])[0].text,"语音");
 });
 
 test("photo details omit duplicate prose but keep distinct notes and audio",async()=>{

@@ -81,17 +81,18 @@ function App() {
   }, []);
   useEffect(() => {
     if (loading || busy || edit || detail || preview) return;
-    let active = true;
+    let active = true, syncing = false;
     async function sync() {
-      if (document.hidden) return;
+      if (document.hidden || syncing) return;
+      syncing = true;
       try {
         const next: Entry[] = await (await request("/api")).json();
         if (!active) return;
         save(next);
         setIds(old => old.filter(id => next.some(r => r.id === id)));
-      } catch { /* Keep the last snapshot while offline. */ }
+      } catch { /* Keep the last snapshot while offline. */ } finally { syncing=false; }
     }
-    const timer = window.setInterval(sync, 8000);
+    const timer = window.setInterval(sync, 3000);
     document.addEventListener("visibilitychange", sync);
     return () => {
       active = false;

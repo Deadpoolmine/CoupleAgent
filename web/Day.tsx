@@ -66,7 +66,7 @@ export function Library({rows,open}:Props){
      open(rows.find(r=>memory.sources.includes(r.id)&&r.kind==="image")??row,memory.sources,memory.text);
    }
  },[days,rows,open]);
- if(!days&&!error)return null;
+
  const index=new Map(rows.map(r=>[r.id,r]));
  const resolve=(ids:string[])=>ids.flatMap(id=>index.get(id)??[]);
  const ordered=timelineDays(rows,days??[]);
@@ -78,7 +78,7 @@ export function Library({rows,open}:Props){
  }
  const years=[...sections.keys()];
  return <>
- {error&&<p>暂时无法读取回忆。</p>}
+ {error&&<p>暂时无法同步整理结果。</p>}
  {!!years.length&&<article className="diary">
    {years.map(year=><div key={year} id={"diary-"+year} className="diaryYear">
     <div className="yearDivider">
@@ -102,9 +102,8 @@ export function Library({rows,open}:Props){
      </Menu.Root>}
     </div>
     <div className="masonry">
-    {sections.get(year)!.map(({date,photos,memories})=>
+    {sections.get(year)!.map(({date,memories})=>
      <React.Fragment key={date}>
-      {photos.map(p=><Frame day={date} key={p.id} rows={[p]} text={p.caption} open={open}/>)}
       {memories.map(m=><Frame day={date} key={m.id} rows={resolve(m.sources)} text={m.text} open={open}/>)}
      </React.Fragment>)}
     </div>

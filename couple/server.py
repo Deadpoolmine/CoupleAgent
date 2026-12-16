@@ -102,7 +102,12 @@ def create(store, pairing=None, *, device_config=None):
 
     @app.get("/timeline")
     async def timeline():
-        return store.library.timeline(display=True)
+        library = store.library
+        days = library.timeline(display=True)
+        for day in days:
+            for item in day["memories"]:
+                item["versions"] = [library.versions[key] for key in item["sources"]]
+        return days
 
     @app.get("/folders")
     async def folders():
