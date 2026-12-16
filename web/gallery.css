@@ -91,12 +91,31 @@ main.album .albumBar button.primary:active{background:#2b2623}
   background:var(--paper,#fff);margin-bottom:10px;
 }
 .yearDivider::after{content:"";height:1px;background:var(--line,#e9e6e1);flex:1}
-.yearDivider label{
-  display:flex;align-items:center;justify-content:flex-start;position:relative;
-  min-height:44px;gap:6px;color:var(--ink);font:650 20px/1 var(--type);
+.yearDivider :is(.yearTrigger,strong){
+  display:inline-flex;align-items:center;gap:8px;min-height:44px;
+  padding:0;color:var(--ink);font:650 20px/1 var(--type);
   font-variant-numeric:tabular-nums;letter-spacing:-.03em;
 }
-.yearDivider svg{color:#8a796e}
-.yearDivider select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
-.yearDivider label:focus-within{outline:2px solid #995536;outline-offset:2px;border-radius:6px}
+.yearTrigger svg{box-sizing:content-box;padding:4px;background:#f5f2ee;color:#795d47;border-radius:50%}
+.yearTrigger[data-state=open] svg{transform:rotate(180deg);background:#f2e4d6}
+.yearTrigger:focus-visible{outline:2px solid #995536;outline-offset:2px;border-radius:6px}
+.yearMenu{
+  z-index:50;width:156px;max-height:min(320px,var(--radix-dropdown-menu-content-available-height));
+  overflow:auto;padding:6px;border-radius:18px;border:1px solid #eae5de;
+  background:#fff;box-shadow:0 10px 32px #38230d1c,0 2px 6px #38230d0a;
+  transform-origin:var(--radix-dropdown-menu-content-transform-origin);
+}
+.yearChoice{
+  display:flex;align-items:center;justify-content:space-between;min-height:44px;
+  padding:0 14px;border-radius:12px;outline:none;cursor:pointer;
+  color:#4b4641;font:500 16px/1 var(--type);font-variant-numeric:tabular-nums;
+}
+.yearChoice span{display:flex}
+.yearChoice[data-state=checked]{color:#824923;background:#faf0e6;font-weight:650}
+.yearChoice[data-highlighted]{box-shadow:inset 0 0 0 2px #d6bc9f}
+@media(prefers-reduced-motion:no-preference){
+  .yearTrigger svg{transition:transform .16s ease}
+  .yearMenu[data-state=open]{animation:yearOpen .15s ease-out}
+}
+@keyframes yearOpen{from{opacity:0;transform:scale(.96)}}
 .diary .moment>img{height:auto}

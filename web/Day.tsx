@@ -1,6 +1,7 @@
+import * as Menu from "@radix-ui/react-dropdown-menu";
 import {Cat,paper} from "./Cat";
 import React,{useState,useEffect} from "react";
-import {AudioLines,Layers,ChevronDown} from "lucide-react";
+import {AudioLines,Layers,ChevronDown,Check} from "lucide-react";
 import {request} from "./api";
 import {timelineDays,type Entry,type Day} from "./model";
 
@@ -81,12 +82,24 @@ export function Library({rows,open}:Props){
  {!!years.length&&<article className="diary">
    {years.map(year=><div key={year} id={"diary-"+year} className="diaryYear">
     <div className="yearDivider">
-     <label>{year}{years.length>1&&<>
-      <ChevronDown size={15} aria-hidden="true"/>
-      <select aria-label="跳转年份" value={year} onChange={e=>jump(e.target.value)}>
-       {years.map(y=><option key={y} value={y}>{y} 年</option>)}
-      </select>
-     </>}</label>
+     {years.length===1?<strong>{year}</strong>:<Menu.Root modal={false}>
+      <Menu.Trigger className="yearTrigger" aria-label={year+" 年，跳转年份"}>
+       {year}<ChevronDown size={15} aria-hidden="true"/>
+      </Menu.Trigger>
+      <Menu.Portal>
+       <Menu.Content className="yearMenu" align="start" sideOffset={5} collisionPadding={12}
+        onCloseAutoFocus={e=>e.preventDefault()}>
+        <Menu.RadioGroup value={year} onValueChange={next=>{
+          jump(next);
+          document.querySelector<HTMLButtonElement>("#diary-"+next+" .yearTrigger")?.focus({preventScroll:true});
+        }}>
+         {years.map(y=><Menu.RadioItem className="yearChoice" key={y} value={y}>
+          {y} 年<Menu.ItemIndicator><Check size={16} strokeWidth={2.4}/></Menu.ItemIndicator>
+         </Menu.RadioItem>)}
+        </Menu.RadioGroup>
+       </Menu.Content>
+      </Menu.Portal>
+     </Menu.Root>}
     </div>
     <div className="masonry">
     {sections.get(year)!.map(({date,photos,memories})=>
