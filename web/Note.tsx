@@ -54,8 +54,8 @@ function Voice({row}:{row:Entry}){
 export function Note({items,at,change,body}:{items:Entry[];at:number;change:(i:number)=>void;body:string}){
  const slider=useRef<Slider|null>(null);
  const row=items[at];
- const original=(r:Entry)=>r.transcript||r.note||r.caption;
- const extra=[...new Set([row.note,row.transcript,row.caption].filter(t=>t&&t!==body&&t!==original(row)))];
+ const original=(r:Entry)=>r.transcript||r.note||(body&&r.kind==="image"?"":r.caption);
+ const extra=[...new Set([row.note,row.transcript,row.kind==="image"?"":row.caption].filter(t=>t&&t!==body&&t!==original(row)))];
  const visible=original(row);
  return <article className="notePage">
  <div className="noteMedia">
@@ -75,7 +75,7 @@ export function Note({items,at,change,body}:{items:Entry[];at:number;change:(i:n
  <div className="noteCopy">
  {row.kind==="image"&&<Cat id={row.id}/>}
  {body&&(row.kind==="image"||visible!==body)&&<p>{body}</p>}
- {visible&&visible!==body&&row.kind==="image"&&<p>{visible}</p>}
+ {visible&&!body.includes(visible)&&row.kind==="image"&&<p>{visible}</p>}
  {extra.map(t=><p key={t}>{t}</p>)}
  </div>
  </article>

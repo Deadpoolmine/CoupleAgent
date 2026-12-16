@@ -269,6 +269,8 @@ class Library:
 
     def timeline(self, *, display=False):
         index = {r["id"]: r for r in self.store.entries()}
+        with self.store.db() as db:
+            imported = {r[0] for r in db.execute("SELECT id FROM entries WHERE source LIKE 'docx:%'")}
         days = {}
         for row in index.values():
             days.setdefault(row["date"], dict(date=row["date"], memories=[], other=[]))
@@ -285,9 +287,11 @@ class Library:
             date = index[ids[0]]["date"]
             if any(index[k]["date"] != date for k in ids):
                 continue
-            days[date]["memories"].append(
-                dict(id=item.id, text=(item.extra.get("display_text") or item.summary) if display else item.summary, sources=ids)
-            )
+            text = (item.extra.get("display_text") or item.summary) if display else item.summary
+            if all(k in imported for k in ids):
+                # Older imports stored photo descriptions alongside diary prose.
+                text = "\n".join(index[k]["note"] for k in ids if index[k]["note"]) or text
+            days[date]["memories"].append(dict(id=item.id, text=text, sources=ids))
             linked.update(ids)
         for k, row in index.items():
             if k not in linked:
@@ -376,7 +380,9 @@ class Library:
                 groups.setdefault((row["date"],row["event"]), []).append(row)
         changed = False
         for rows in groups.values():
-            text = "\n".join(r["note"] or r["caption"] for r in rows).strip()
+            text = "\n".join(r["note"] for r in rows if r["note"]).strip()
+            if not text:
+                text = "\n".join(r["caption"] for r in rows).strip()
             if not text or TRANSCRIPT.search(text):
                 continue
             self.insert(rows[0], [("event",text,["experiences","activities"])], [r["id"] for r in rows])

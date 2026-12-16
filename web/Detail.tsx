@@ -87,7 +87,7 @@ export function Detail({body,items,initial,edit,close,album,source}:{body:string
    toggle(false);say("");
    ref.current?.querySelectorAll("audio").forEach(a=>a.pause());
  },[at]);
- const words=(r:Entry)=>[...new Set([r.caption,r.note,r.transcript].filter(Boolean))].join("\n");
+ const words=(r:Entry)=>!album&&body&&r.kind==="image"?body:[...new Set([r.caption,r.note,r.transcript].filter(Boolean))].join("\n");
  async function share(){
   try{
    if(!navigator.share){toggle(!menu);return}

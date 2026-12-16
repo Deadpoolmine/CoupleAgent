@@ -24,3 +24,14 @@ def test_journal(tmp_path):
     with pytest.raises(ValueError):
         import_journal(store,path)
     assert len(store.entries())==4
+
+
+def test_old_docx_caption_is_not_diary_text(tmp_path):
+    from couple.extraction import Library
+    store = Runtime(tmp_path)
+    a = store.add(note="猪油面",source="docx:a")
+    b = store.add(caption="自动图注",note="",source="docx:b",transcript="图片")
+    lib = Library(store)
+    lib.insert(a,[("event","猪油面\n自动图注",["experiences"])],[a["id"],b["id"]])
+    lib.versions = lib.signature(store.entries())
+    assert lib.timeline(display=True)[0]["memories"][0]["text"] == "猪油面"
