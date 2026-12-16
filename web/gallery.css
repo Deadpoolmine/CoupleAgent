@@ -11,7 +11,10 @@ dialog.detailPage.cinema,.cinema .detailTop,.cinema .detailTop button{background
 .desk .patterns button[aria-pressed=true]{color:#fff;background:#49413c}
 
 .photoDay .wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 10px}
-.photoDay .wall button{padding:0;align-self:start}
+.photoDay .wall button{padding:0;align-self:start;overflow:visible;border-radius:0;text-align:left}
+.photoDay .wall time{margin:8px 0 0;padding:0 6px 3px;line-height:1.5;font-variant-numeric:tabular-nums}
+.photoDay .wall button:hover img{transform-origin:center bottom}
+#root main.album .photoDay:last-child{padding-bottom:12px}
 .photoDay .wall img{aspect-ratio:1;object-fit:cover;border-radius:12px}
 @media(min-width:690px){.photoDay .wall{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 16px}}
 @media(min-width:1100px){.photoDay .wall{grid-template-columns:repeat(4,minmax(0,1fr))}}
