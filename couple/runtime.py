@@ -8,7 +8,7 @@ import sqlite3
 import subprocess
 import tempfile
 import uuid
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
 
 from PIL import Image, ImageOps
@@ -175,6 +175,7 @@ class Runtime:
         account=None,
         event="",
         transcript="",
+        transaction=None,
     ):
         if name and not data:
             raise ValueError("空文件")
@@ -195,8 +196,9 @@ class Runtime:
                     pass
         key = uuid.uuid4().hex
         digest = hashlib.sha256(data).hexdigest() if data else None
-        with self.db() as db:
-            db.execute("BEGIN IMMEDIATE")
+        with (self.db() if transaction is None else nullcontext(transaction)) as db:
+            if transaction is None:
+                db.execute("BEGIN IMMEDIATE")
             if account:
                 person = db.execute(
                     "SELECT name FROM members LEFT JOIN profiles USING(account) WHERE account=?",

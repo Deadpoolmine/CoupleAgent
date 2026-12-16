@@ -164,7 +164,19 @@ async def dispatch(store, members, msg, cfg, recorded=None, photos=None):
     media_tool.parameters["properties"]["page"]={"type":"integer","minimum":1}
     tools.register(media_tool)
     saved = []
+    document = len(msg.media or []) == 1 and str(msg.media[0]).lower().endswith(".docx")
+    if document:
+        text += "\n[已收到 Word 日记附件。用户希望保存、导入或发来此前要求的日记时，调用 remember，按工具返回结果说明。]"
     async def remember():
+        if document:
+            from .journal_docx import import_journal
+            try:
+                report = await asyncio.to_thread(import_journal,store,msg.media[0])
+            except Exception as exc:
+                print("Word 导入失败",type(exc).__name__)
+                return "未导入。请确认是未加密的 docx，日记有年份和月日标题，图片为内嵌格式。"
+            store.library.request_update()
+            return report
         if saved:
             return "本条已保存"
         result = await asyncio.to_thread(archive,store,members,msg,saved)
@@ -210,7 +222,7 @@ async def dispatch(store, members, msg, cfg, recorded=None, photos=None):
                          {"year":"四位公历年份，如2026","format":"图文或纯文字"},review)
     annual.parameters["properties"]["format"]["enum"]=["图文","纯文字"]
     tools.register(annual)
-    tools.register(JournalTool("remember","仅保存当前分享的生活事实或照片至 MemU，禁止保存问题和闲聊",{},remember))
+    tools.register(JournalTool("remember","按日期导入当前 Word 日记（含内嵌图片），或保存当前分享的生活事实或照片至 MemU，禁止保存问题和闲聊",{},remember))
     tools.register(JournalTool("show_photo","展示最近一张照片",{},photo))
     tools.register(JournalTool("make_album","仅用户明确要求制作或重新生成时调用。根据本轮要求新编排并替换现有草稿。查看、导出或发送已有相册不要调用",{},album))
     tools.register(JournalTool("read_story","查看共同故事",{},lambda:json.dumps(store.story.read(),ensure_ascii=False)[:1800]))
