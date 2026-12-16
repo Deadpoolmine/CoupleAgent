@@ -1,0 +1,7 @@
+[Service]
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+RuntimeMaxSec=360
+ExecStart=/usr/bin/docker run --rm --init -i --network none --read-only --cap-drop ALL --security-opt no-new-privileges --pids-limit 64 --cpus 1 --ulimit as=536870912:536870912 --user 1000:1000 --tmpfs /work:rw,size=96m,uid=1000,gid=1000 --tmpfs /tmp:rw,size=32m --workdir /work -e HOME=/work -e PATH=/build/pyenv/bin:/usr/local/bin:/usr/bin:/bin -e OPENBLAS_NUM_THREADS=1 -v %h/shiguang/python:/build/python:ro -v %h/shiguang/pyenv:/build/pyenv:ro -v %h/shiguang/app/couple/sandbox.py:/worker.py:ro shiguang:pi-runtime /build/pyenv/bin/python -Bu /worker.py
+
