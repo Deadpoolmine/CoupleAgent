@@ -2,7 +2,7 @@ import {DeviceSetup} from "./DeviceSetup";
 import React,{useEffect,useRef,useState} from "react";
 import {ScanLine, UsersRound} from "lucide-react";
 import {Modal} from "./Reader";
-import {readOnly,request} from "./api";
+import {request} from "./api";
 
 type Member={member?:string;label:string;role:string;identified:boolean;online:boolean;slot:number};
 type Scan={id:string;qr:string;verify:boolean;wrong:boolean};
@@ -20,7 +20,7 @@ export function Binding(){
    finally{setBusy(false)}
  }
  const [members,setMembers]=useState<Member[]>([]);
- const [open,setOpen]=useState(!readOnly&&location.hash==="#members");
+ const [open,setOpen]=useState(location.hash==="#members");
  const [scan,setScan]=useState<Scan>();
  const [note,setNote]=useState("");
  const [busy,setBusy]=useState(false);
@@ -97,10 +97,10 @@ export function Binding(){
  return <>
   <button className="pair" onClick={()=>setOpen(true)}>
     {members.length?<UsersRound size={18}/>:<ScanLine size={18}/>}
-    <span>{!readOnly&&configured===false?"设置拾光":members.length<capacity?"扫码绑定":members.filter(m=>m.identified).map(m=>m.label).join(" · ")||"空间成员"}</span>
+    <span>{configured===false?"设置拾光":members.length<capacity?"扫码绑定":members.filter(m=>m.identified).map(m=>m.label).join(" · ")||"空间成员"}</span>
   </button>
   {open&&<Modal close={close}>
-   {(!readOnly&&configured===false)||editing?<DeviceSetup configured={!!configured} back={()=>setEditing(false)}
+   {(configured===false)||editing?<DeviceSetup configured={!!configured} back={()=>setEditing(false)}
      done={()=>{setConfigured(true);setEditing(false);setNote("模型已连接。")}}/>:
    <section className="pairing">
     {!scan&&<small>{members.length} / {capacity} 人</small>}
@@ -114,11 +114,10 @@ export function Binding(){
       </form>:
       <><img src={scan.qr} alt="微信绑定二维码"/><p>请在手机上确认，只向准备加入的家人展示此码。</p></>:
       <>
-       {members.map(m=><div key={m.slot} className="row"><span>{m.label}{m.role?" · "+m.role:""} · {m.online?"已连接":"未连接"}</span>{!readOnly&&<button disabled={busy} onClick={()=>remove(m)}>解绑</button>}</div>)}
+       {members.map(m=><div key={m.slot} className="row"><span>{m.label}{m.role?" · "+m.role:""} · {m.online?"已连接":"未连接"}</span><button disabled={busy} onClick={()=>remove(m)}>解绑</button></div>)}
        {members.some(m=>!m.identified)&&<p>以后怎么称呼你？在刚绑定的微信里，直接发昵称或语音给拾光就好。</p>}
        {members.length<capacity&&<button className="primary" disabled={busy} onClick={()=>connect()}>{busy?"正在连接微信…":members.length?"邀请家人":"生成微信绑定码"}</button>}
        {members.length>=capacity&&<p>成员已满，管理员可增加名额。</p>}
-       {readOnly ? (members.length>=capacity&&<a className="modelLink" href={"https://"+location.hostname+":8766/#members"}>管理成员名额</a>) : <>
        <button className="modelLink" disabled={busy} onClick={resize}>调整成员名额</button>
        {configured&&<div><a className="modelLink" href="/setup/backup" download>下载回忆备份</a></div>}
        {configured&&members.length>0&&<div>
@@ -127,7 +126,6 @@ export function Binding(){
           :<button className="modelLink" disabled={busy} onClick={()=>preferences()}>主动回忆</button>}
        </div>}
        {configured&&<button className="modelLink" disabled={busy} onClick={()=>setEditing(true)}>模型设置</button>}
-       </>}
       </>}
    </section>}
   </Modal>}

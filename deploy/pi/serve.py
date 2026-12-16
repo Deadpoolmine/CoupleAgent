@@ -25,7 +25,7 @@ store.local_base = local_base(os.getenv("PI_READ_HOSTS",""),lan)
 app=create(store, device_config=Path(os.environ["COUPLE_CONFIG"]))
 
 
-def local_view(request):
+def on_lan(request):
     if not lan or not request.client:
         return False
     if request.url.hostname not in hosts or ipaddress.ip_address(request.client.host) not in lan:
@@ -33,16 +33,19 @@ def local_view(request):
     if any(k.startswith("x-forwarded-") or k in ("forwarded","cf-connecting-ip","via")
            for k in request.headers):
         return False
+    return True
+
+
+def shared_action(request):
     path=request.url.path
-    if request.url.scheme == "http":
-        if request.method == "POST":
-            return path in {"/binding/start", "/binding/poll", "/canvas/generate", "/canvas/pdf", "/album"}
-        if request.method == "PATCH":
-            return path == "/canvas" or bool(re.fullmatch(r"/api/[0-9a-f]{32}", path))
-        if request.method == "DELETE":
-            return bool(re.fullmatch(r"/binding/pending/[0-9a-f]{32}", path))
-        if request.method == "GET" and re.fullmatch(r"/binding/code/[0-9a-f]{32}", path):
-            return True
+    if request.method == "POST":
+        return path in {"/binding/start", "/binding/poll", "/canvas/generate", "/canvas/pdf", "/album"}
+    if request.method == "PATCH":
+        return path == "/canvas" or bool(re.fullmatch(r"/api/[0-9a-f]{32}", path))
+    if request.method == "DELETE":
+        return bool(re.fullmatch(r"/binding/pending/[0-9a-f]{32}", path))
+    if request.method == "GET" and re.fullmatch(r"/binding/code/[0-9a-f]{32}", path):
+        return True
     if request.method not in ("GET","HEAD"):
         return False
     return (path in {"/binding/capacity","/","/index.html","/api","/timeline","/story","/binding","/setup/status","/canvas","/coast.jpg","/favicon.ico"}
@@ -51,10 +54,10 @@ def local_view(request):
 
 @app.middleware("http")
 async def device(request,call_next):
-    if request.url.scheme == "http":
-        if not local_view(request) or "authorization" in request.headers:
-            return Response(status_code=403)
-    elif not local_view(request) and not hmac.compare_digest(request.headers.get("authorization","").encode(),auth):
+    local = on_lan(request)
+    if not local and request.url.scheme == "http":
+        return Response(status_code=403)
+    if not (local and shared_action(request)) and not hmac.compare_digest(request.headers.get("authorization","").encode(),auth):
         return Response(status_code=401,headers={"WWW-Authenticate":'Basic realm="Shiguang"'})
     if request.method not in ("GET","HEAD") and request.headers.get("origin")!=request.url.scheme+"://"+request.headers["host"]:
         return Response(status_code=403)

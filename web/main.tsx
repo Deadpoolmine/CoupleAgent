@@ -1,4 +1,3 @@
-import {readOnly} from "./api";
 import {Canvas} from "./Canvas";
 import {Story} from "./Story";
 import { Library } from "./Day";
@@ -360,13 +359,13 @@ function App() {
             </label>
             <div className="row">
 
-              {!readOnly&&<button
+              <button
                 type="button"
                 disabled={busy}
                 className="removeEntry" onClick={() => run(() => update(edit))}
               >
                 删除
-              </button>}
+              </button>
               <button className="primary" disabled={busy}>
                 保存
               </button>
