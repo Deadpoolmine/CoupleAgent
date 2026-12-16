@@ -88,7 +88,7 @@ main.album .albumBar button.primary:active{background:#2b2623}
 .diaryYear+.diaryYear{margin-top:8px}
 .yearDivider{
   position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:14px;
-  background:var(--surface-base,#fff);margin-bottom:10px;
+  background:var(--paper,#fff);margin-bottom:10px;
 }
 .yearDivider::after{content:"";height:1px;background:var(--line,#e9e6e1);flex:1}
 .yearDivider label{
