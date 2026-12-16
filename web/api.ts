@@ -1,3 +1,5 @@
+export const readOnly = location.protocol === "http:" && location.port === "8765";
+
 export async function request(
   path: string,
   method = "GET",

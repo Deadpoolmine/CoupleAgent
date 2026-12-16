@@ -12,7 +12,9 @@ from couple.binding import Pairing
 
 def test_revisit(tmp_path, monkeypatch):
     store = Runtime(tmp_path)
-    store.local_base = "https://192.168.1.231:8766/"
+    import ipaddress
+    store.local_base = revisit.local_base("192.168.1.231", ipaddress.ip_network("192.168.1.0/24"))
+    assert store.local_base=="http://192.168.1.231:8765/"
     Pairing(store)
     app = FastAPI()
     revisit.mount(app,store)

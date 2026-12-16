@@ -1,3 +1,4 @@
+import {readOnly} from "./api";
 import {Note} from "./Note";
 import Lightbox from "yet-another-react-lightbox";
 import Inline from "yet-another-react-lightbox/plugins/inline";
@@ -106,7 +107,7 @@ export function Detail({body,items,initial,edit,close,album,source}:{body:string
  >
  <div className="detailTop"><button aria-label="返回" onClick={dismiss}><ChevronLeft/></button>
  <div className="byline"><b>{current.author}</b><time>{current.date.replaceAll("-"," · ")}</time></div>
- <button aria-label="管理记录" onClick={()=>edit(current)}><PencilLine size={19}/></button>
+ {!readOnly&&<button aria-label="管理记录" onClick={()=>edit(current)}><PencilLine size={19}/></button>}
  <button aria-label="分享" aria-expanded={menu} onClick={share}><Share2 size={20}/></button></div>
  {menu&&<div className="shareTray">
  {words(current)&&<button onClick={async()=>{try{await navigator.clipboard.writeText(words(current));say("已复制")}catch{say("请长按选中文字复制")}}}><Copy size={16}/>复制文字</button>}

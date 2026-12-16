@@ -1,3 +1,4 @@
+import {readOnly} from "./api";
 import {Canvas} from "./Canvas";
 import {Story} from "./Story";
 import { Library } from "./Day";
@@ -143,7 +144,7 @@ function App() {
             </button>
           ))}
         </nav>
-        <Binding />
+        {!readOnly&&<Binding />}
       </header>
       <main ref={panel} onClickCapture={e=>{
         const button=(e.target as Element).closest<HTMLElement>("button");
@@ -167,7 +168,7 @@ function App() {
         ) : page===1&&canvas ? <Canvas photos={photos} close={()=>showCanvas(false)}/> : page === 1 ? (
           <>
             <div className="albumBar">
-              {picking?<><button onClick={()=>pick(false)}>取消</button><button className="primary" onClick={()=>go(2)}>返回故事</button></>:<><h1>相册<Cat id="album"/></h1><button className="primary" disabled={!photos.length} onClick={()=>showCanvas(true)}>制作相册</button></>}
+              {picking?<><button onClick={()=>pick(false)}>取消</button><button className="primary" onClick={()=>go(2)}>返回故事</button></>:<><h1>相册<Cat id="album"/></h1>{!readOnly&&<button className="primary" disabled={!photos.length} onClick={()=>showCanvas(true)}>制作相册</button>}</>}
             </div>
             {!photos.length&&<p className="empty">还没有照片</p>}
             {years.map(y=><section key={y} className="photoDay">

@@ -19,7 +19,7 @@ def local_base(hosts, network):
             except ValueError:
                 continue
             if addr in network:
-                return f"https://{addr}:8766/"
+                return f"http://{addr}:8765/"
     return ""
 
 

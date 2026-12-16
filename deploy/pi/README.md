@@ -84,3 +84,5 @@ push 和 rollback 都可以指定 --dir 指向用户主目录下的另一个安�
     docker compose start journal
 
 已存在的数据库会先导出为 state/journal/before-*.zip。回退时使用相应文件替换命令中的 /state/shiguang.zip。恢复过程请保持服务停止。完成后检查照片、故事、相册以及绑定成员。
+
+启用家庭网络浏览后，微信分享使用 http://设备IP:8765/ 。此入口只读、传输未加密，同一家庭网段内的设备均可查看回忆。请仅在可信 Wi-Fi 下使用，不要对公网转发。管理仍使用 HTTPS 8766。旧版设备首次 OTA 前需在 compose.yaml 中为 journal 增加 8765:8765 端口映射。
