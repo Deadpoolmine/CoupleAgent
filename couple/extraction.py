@@ -270,7 +270,7 @@ class Library:
     def timeline(self, *, display=False):
         index = {r["id"]: r for r in self.store.entries()}
         with self.store.db() as db:
-            imported = {r[0] for r in db.execute("SELECT id FROM entries WHERE source LIKE 'docx:%'")}
+            imported = {r[0] for r in db.execute("SELECT id FROM entries WHERE source LIKE 'docx:%' OR source LIKE 'import:%'")}
         days = {}
         for row in index.values():
             days.setdefault(row["date"], dict(date=row["date"], memories=[], other=[]))
@@ -370,9 +370,9 @@ class Library:
         self.pending.set()
 
     def index_journals(self, index):
-        # Word headings already define the event and its ordered sources.
+        # File sections already define the event and its ordered sources.
         with self.store.db() as db:
-            ids = db.execute("SELECT id FROM entries WHERE source LIKE 'docx:%' ORDER BY rowid").fetchall()
+            ids = db.execute("SELECT id FROM entries WHERE source LIKE 'docx:%' OR source LIKE 'import:%' ORDER BY rowid").fetchall()
         groups = {}
         for key, in ids:
             row = index.get(key)
