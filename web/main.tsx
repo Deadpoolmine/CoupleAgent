@@ -104,13 +104,15 @@ function App() {
     const url = "/api/" + encodeURIComponent(r.id);
     if (form) {
       const fields = new FormData(form);
-      const event = fields.get("event") || crypto.randomUUID();
-      const caption = fields.get("caption");
+      const event = fields.get("event") || Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");
+      const caption = fields.get("caption") ?? undefined;
+      const note = fields.get("note") ?? undefined;
       const record = await (
-        await request(url, "PATCH", { version: r.version, event, caption, transcript: fields.get("transcript") ?? undefined })
+        await request(url, "PATCH", { version: r.version, event, caption, note, transcript: fields.get("transcript") ?? undefined })
       ).json();
       save(await (await request("/api")).json());
-      open(record);
+      if (note && r.note && links.includes(r.id)) setBody(old=>old.replace(r.note,()=>record.note));
+      if(detail?.id===r.id) open(record);
     } else {
       if (!confirm("确定删除这条记录？")) return;
       await request(url + "?version=" + r.version, "DELETE");
@@ -173,7 +175,7 @@ function App() {
           {canvas ? <Canvas photos={photos} close={()=>showCanvas(false)}/> : (
           <>
             <div className="albumBar">
-              {picking?<><button onClick={()=>pick(false)}>取消</button><button className="primary" onClick={()=>go(2)}>返回故事</button></>:<><h1>相册<Cat id="album"/></h1>{!readOnly&&<button className="primary" disabled={!photos.length} onClick={()=>showCanvas(true)}>制作相册</button>}</>}
+              {picking?<><button onClick={()=>pick(false)}>取消</button><button className="primary" onClick={()=>go(2)}>返回故事</button></>:<><h1>相册<Cat id="album"/></h1><button className="primary" disabled={!photos.length} onClick={()=>showCanvas(true)}>制作相册</button></>}
             </div>
             {!photos.length&&<p className="empty">还没有照片</p>}
             {years.map(y=><section key={y} className="photoDay">
@@ -321,7 +323,7 @@ function App() {
         items={page===1?photos:links.flatMap(id=>data.find(r=>r.id===id)??[])}/>}
       {edit && (
         <Modal close={() => !busy && setEdit(undefined)}>
-          <form
+          <form key={edit.id}
             onSubmit={(e) => {
               e.preventDefault();
               const f = e.currentTarget;
@@ -331,10 +333,16 @@ function App() {
             <p>
               {edit.date} · {edit.author}
             </p>
-            <label>
+            {page!==1&&links.length>1&&<label>编辑内容
+              <select value={edit.id} onChange={e=>setEdit(data.find(r=>r.id===e.target.value))}>
+                {links.map((id,i)=>{const r=data.find(x=>x.id===id);return r&&<option key={id} value={id}>{i+1} · {r.kind==="image"?"照片":r.kind==="audio"?"语音":"正文"}</option>})}
+              </select>
+            </label>}
+            {edit.note&&<label>正文<textarea required name="note" defaultValue={edit.note}/></label>}
+            {(edit.kind!=="text"||!edit.note)&&<label>
               图注
               <textarea name="caption" defaultValue={edit.caption} />
-            </label>
+            </label>}
             {(edit.kind === "audio" || edit.transcript) && <label>语音转写<textarea name="transcript" defaultValue={edit.transcript}/></label>}
 
             <label>
@@ -352,13 +360,13 @@ function App() {
             </label>
             <div className="row">
 
-              <button
+              {!readOnly&&<button
                 type="button"
                 disabled={busy}
                 className="removeEntry" onClick={() => run(() => update(edit))}
               >
                 删除
-              </button>
+              </button>}
               <button className="primary" disabled={busy}>
                 保存
               </button>

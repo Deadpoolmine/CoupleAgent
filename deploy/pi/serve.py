@@ -36,7 +36,9 @@ def local_view(request):
     path=request.url.path
     if request.url.scheme == "http":
         if request.method == "POST":
-            return path in {"/binding/start", "/binding/poll"}
+            return path in {"/binding/start", "/binding/poll", "/canvas/generate", "/canvas/pdf", "/album"}
+        if request.method == "PATCH":
+            return path == "/canvas" or bool(re.fullmatch(r"/api/[0-9a-f]{32}", path))
         if request.method == "DELETE":
             return bool(re.fullmatch(r"/binding/pending/[0-9a-f]{32}", path))
         if request.method == "GET" and re.fullmatch(r"/binding/code/[0-9a-f]{32}", path):

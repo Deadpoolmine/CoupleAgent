@@ -7,7 +7,7 @@ from urllib.parse import quote
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .album import book
@@ -22,6 +22,7 @@ from .runtime import Conflict, Runtime
 class Edit(BaseModel):
     model_config = ConfigDict(extra="forbid")
     version: int
+    note: str = Field(min_length=1, max_length=1000000, default="")
     caption: str = ""
     event: str = ""
     transcript: str = ""

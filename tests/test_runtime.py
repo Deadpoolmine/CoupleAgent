@@ -46,7 +46,7 @@ def test_api(tmp_path):
     assert db.entries() == []
     r = db.add(name="x.png", data=photo(), note="海边" * 500)
     assert c.get(r["original"]).content == photo()
-    assert c.patch("/api/" + r["id"], json={"version": 1, "caption": "海"}).is_success
+    assert c.patch("/api/" + r["id"], json={"version": 1, "caption": "海", "note":"散步"}).json()["note"]=="散步"
     assert c.delete("/api/" + r["id"] + "?version=1").status_code == 409
     assert c.post("/album", json={"ids": [r["id"]]}).content.startswith(b"%PDF")
     assert c.delete("/api/" + r["id"] + "?version=2").is_success

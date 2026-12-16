@@ -317,8 +317,9 @@ class Runtime:
                 )
                 return True
             db.execute(
-                "UPDATE entries SET caption=?,event=?,transcript=?,version=version+1 WHERE id=?",
+                "UPDATE entries SET note=?,caption=?,event=?,transcript=?,version=version+1 WHERE id=?",
                 (
+                    changes.get("note", row["note"]),
                     changes.get("caption", row["caption"]),
                     changes.get("event", row["event"]) or key,
                     changes.get("transcript", row["transcript"]),

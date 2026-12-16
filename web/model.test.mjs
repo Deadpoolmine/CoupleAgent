@@ -53,3 +53,10 @@ test("show unlinked photos on their day until a complete memory includes them", 
   assert.deepEqual(timelineDays(data,day(["v","p"]))[0].photos,[]);
   assert.deepEqual(timelineDays(data,day(["missing","p"]))[0].photos,[photo]);
 });
+
+test("photo details omit duplicate prose but keep distinct notes and audio",async()=>{
+ const {detailSlides}=await import("./model.ts");
+ const text={kind:"text",note:"日记\n原文"},other={kind:"text",note:"另一件事"},voice={kind:"audio"},photo={kind:"image"};
+ assert.deepEqual(detailSlides([text,photo,other,voice],"日记原文"),[photo,other,voice]);
+ assert.deepEqual(detailSlides([text],"日记原文"),[text]);
+});

@@ -1,4 +1,4 @@
-import {readOnly} from "./api";
+import {detailSlides} from "./model";
 import {Note} from "./Note";
 import Lightbox from "yet-another-react-lightbox";
 import Inline from "yet-another-react-lightbox/plugins/inline";
@@ -11,7 +11,9 @@ import {ChevronLeft,Share2,PencilLine,Copy,Download} from "lucide-react";
 import {moveLayer,originTransform,reduced} from "./motion";
 import type {Entry} from "./model";
 
-export function Detail({body,items,initial,edit,close,album,source}:{body:string;source:HTMLElement|null;items:Entry[];initial:string;edit:(r:Entry)=>void;close:()=>void;album:boolean}){
+export function Detail({body,items:records,initial,edit,close,album,source}:{body:string;source:HTMLElement|null;items:Entry[];initial:string;edit:(r:Entry)=>void;close:()=>void;album:boolean}){
+ const items=album?records:detailSlides(records,body);
+ const prose=records.find(r=>!items.includes(r));
  const ref=useRef<HTMLDialogElement>(null);
 
  const [at,set]=useState(Math.max(0,items.findIndex(r=>r.id===initial)));
@@ -107,7 +109,7 @@ export function Detail({body,items,initial,edit,close,album,source}:{body:string
  >
  <div className="detailTop"><button aria-label="返回" onClick={dismiss}><ChevronLeft/></button>
  <div className="byline"><b>{current.author}</b><time>{current.date.replaceAll("-"," · ")}</time></div>
- {!readOnly&&<button aria-label="管理记录" onClick={()=>edit(current)}><PencilLine size={19}/></button>}
+ <button aria-label="管理记录" onClick={()=>edit(prose||current)}><PencilLine size={19}/></button>
  <button aria-label="分享" aria-expanded={menu} onClick={share}><Share2 size={20}/></button></div>
  {menu&&<div className="shareTray">
  {words(current)&&<button onClick={async()=>{try{await navigator.clipboard.writeText(words(current));say("已复制")}catch{say("请长按选中文字复制")}}}><Copy size={16}/>复制文字</button>}

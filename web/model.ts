@@ -1,3 +1,14 @@
+export function detailSlides(rows:Entry[],body:string) {
+  const compact=(s:string)=>s.replace(/\s+/g,"");
+  const prose=compact(body);
+  if(!prose||!rows.some(r=>r.kind==="image"))return rows;
+  return rows.filter(r=>{
+    if(r.kind!=="text")return true;
+    const text=compact(r.note||r.transcript||r.caption||"");
+    return !text||!prose.includes(text);
+  });
+}
+
 export interface Entry {
   width?:number; height?:number;
   id: string;

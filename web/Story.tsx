@@ -1,4 +1,3 @@
-import {readOnly} from "./api";
 import {Cat} from "./Cat";
 import React,{useEffect,useState} from "react";
 import {request} from "./api";
@@ -66,6 +65,6 @@ export function Story({rows,open,edit}:{rows:Entry[];open:(r:Entry,ids:string[],
       </details>
     </section>
   })}
-  {!readOnly&&<button className="printLink" onClick={edit}>手动编排图文册</button>}
+  <button className="printLink" onClick={edit}>手动编排图文册</button>
  </div>
 }
