@@ -99,3 +99,17 @@ def test_family_migration(tmp_path):
         assert SharedMessage(store,"a").targets=={"self":"a","member_2":"b","member_3":"c"}
         assert Pairing(store).capacity()==3
         assert c.post("/binding/start").status_code==409
+
+
+def test_welcome_once(tmp_path):
+    import asyncio
+    from unittest.mock import AsyncMock
+    from couple.binding import channel_for
+    channel, _ = channel_for(tmp_path, "new")
+    channel.welcome = True
+    channel.send = AsyncMock(side_effect=RuntimeError("no context"))
+    asyncio.run(channel._notify_lifecycle("start"))
+    asyncio.run(channel._notify_lifecycle("start"))
+    assert channel.send.await_count == 1
+    msg = channel.send.await_args.args[0]
+    assert msg.chat_id == "new" and "称呼" in msg.content

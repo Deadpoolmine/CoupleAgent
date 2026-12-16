@@ -115,7 +115,7 @@ export function Binding(){
       <><img src={scan.qr} alt="微信绑定二维码"/><p>请在手机上确认，只向准备加入的家人展示此码。</p></>:
       <>
        {members.map(m=><div key={m.slot} className="row"><span>{m.label}{m.role?" · "+m.role:""} · {m.online?"已连接":"未连接"}</span>{!readOnly&&<button disabled={busy} onClick={()=>remove(m)}>解绑</button>}</div>)}
-       {members.some(m=>!m.identified)&&<p>请在刚绑定的微信里用语音或文字告诉拾光你的名字。</p>}
+       {members.some(m=>!m.identified)&&<p>以后怎么称呼你？在刚绑定的微信里，直接发昵称或语音给拾光就好。</p>}
        {members.length<capacity&&<button className="primary" disabled={busy} onClick={()=>connect()}>{busy?"正在连接微信…":members.length?"邀请家人":"生成微信绑定码"}</button>}
        {members.length>=capacity&&<p>成员已满，管理员可增加名额。</p>}
        {readOnly ? (members.length>=capacity&&<a className="modelLink" href={"https://"+location.hostname+":8766/#members"}>管理成员名额</a>) : <>

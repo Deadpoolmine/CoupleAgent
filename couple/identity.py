@@ -1,6 +1,6 @@
 """Identity is scoped to a verified WeChat account, never to a seat number."""
 
-WELCOME = "微信已绑定。怎么称呼你？"
+WELCOME = "你好呀，我是拾光 🐾 以后怎么称呼你？发文字或语音告诉我就好。"
 
 
 def profile(store, sender, *, nickname=None, relationship=None):
@@ -35,4 +35,4 @@ def profile(store, sender, *, nickname=None, relationship=None):
         )
         return new, f"你好，{new}。" + (
             f"记下了，你是{role}。" if role else ""
-        ) + "以后这个微信发来的回忆会用你的名字署名，双方都能查看。"
+        ) + "以后这个微信发来的回忆会用你的名字署名，家人都能查看。"

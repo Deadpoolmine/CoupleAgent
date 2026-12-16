@@ -44,8 +44,11 @@ def test_tools(tmp_path, monkeypatch):
             )
         )
 
-    assert "星星" in send("[voice] 你叫我星星吧。")
-    assert "月亮" in send("以后请叫我月亮吧", "2")
+    db.local_base = "http://192.168.1.231:8765/"
+    first = send("[voice] 你叫我星星吧。")
+    assert "星星" in first and first.count(db.local_base)==1
+    renamed = send("以后请叫我月亮吧", "2")
+    assert "月亮" in renamed and db.local_base not in renamed
     send("你叫我星星吧")
     assert pair.status()[1]["label"] == "月亮"
     assert not pair.status()[0]["identified"]

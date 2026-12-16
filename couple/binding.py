@@ -9,6 +9,7 @@ from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from .weixin import listen
+from .identity import WELCOME
 from .revisit import member_id
 
 
@@ -23,6 +24,19 @@ def channel_for(folder, account):
     voices = ContextVar("voices", default=())
 
     class LocalChannel(WeixinChannel):
+        welcome = False
+
+        async def _notify_lifecycle(self, action):
+            await super()._notify_lifecycle(action)
+            if action == "start" and self.welcome:
+                self.welcome = False
+                from nanobot.bus.events import OutboundMessage
+                try:
+                    msg = OutboundMessage(channel="weixin", chat_id=account, content=WELCOME)
+                    await asyncio.wait_for(self.send(msg), timeout=8)
+                except Exception as exc:
+                    print("微信首次问候未送达", type(exc).__name__)
+
         # A text fallback from the SDK is not a successful PDF upload.
         async def send(self, msg):
             if not any(f.lower().endswith(".pdf") for f in (msg.media or [])):
@@ -159,6 +173,7 @@ class Pairing:
 
     def launch(self, slot):
         row = self.members()[slot]
+        fresh = bool(self.flow and self.flow.get("saved") and self.flow["folder"] == row["folder"])
 
         async def run():
             channel, bus = channel_for(self.root / row["folder"], row["account"])
@@ -167,6 +182,7 @@ class Pairing:
             if not hasattr(self.store,"channels"):
                 self.store.channels={}
             account=row["account"]
+            channel.welcome = fresh and not row['name']
             self.store.channels[account]=channel
             try:
                 await listen(self.store, {account: None}, channel, bus)
