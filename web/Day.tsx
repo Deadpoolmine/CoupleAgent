@@ -73,7 +73,7 @@ export function Library({rows,open}:Props){
  {error&&<p>暂时无法读取回忆。</p>}
  {!!active&&<article className="diary">
    <div className="yearBar" role="group" aria-label="回忆年份">
-    {years.map(y=><button key={y} aria-pressed={active===y} onClick={()=>pickYear(y)}>{y}</button>)}
+    {years.map(y=><button key={y} aria-pressed={active===y} onClick={e=>{pickYear(y);e.currentTarget.closest(".diary")?.scrollIntoView({block:"start",behavior:"instant"})}}>{y}</button>)}
 
    </div>
    <div className="masonry">

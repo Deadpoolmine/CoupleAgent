@@ -84,3 +84,41 @@ main.album .albumBar button.primary:active{background:#2b2623}
 .journalTabs{display:contents}
 .journalTabs [role=tabpanel][data-state=inactive]{display:none}
 #root header nav button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+
+/* Keep the year index within the timeline, above the bottom tabs. */
+.timeline .diary{
+  display:grid;grid-template-columns:clamp(82px,9vw,112px) minmax(0,1fr);
+  gap:16px;align-items:start;scroll-margin-top:16px;
+}
+.diary .yearBar{
+  position:sticky;top:16px;display:flex;flex-direction:column;align-items:stretch;
+  gap:0;margin:0;padding:0;max-height:calc(100dvh - 130px);
+  overflow:auto;scrollbar-width:thin;
+}
+.diary .yearBar button{
+  position:relative;flex:none;height:54px;text-align:left;padding:0 0 0 21px;
+  color:#716963;font:500 17px/1 var(--type);letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;touch-action:manipulation;
+}
+.diary .yearBar button::before{
+  content:"";position:absolute;left:6px;top:0;bottom:0;width:1px;background:#ddd5cd;
+}
+.diary .yearBar button:first-child::before{top:50%}
+.diary .yearBar button:last-child::before{bottom:50%}
+.diary .yearBar button::after{
+  content:"";display:block;position:absolute;left:3px;top:50%;transform:translateY(-50%);
+  margin:0;width:7px;height:7px;border-radius:50%;background:#c6bab0;
+}
+.diary .yearBar button[aria-pressed=true]{font-size:21px;font-weight:750;color:#733f29}
+.diary .yearBar button[aria-pressed=true]::after{
+  display:block;background:#995536;box-shadow:0 0 0 3px #f4e6dc;
+}
+.diary .yearBar button:focus-visible{outline:2px solid #995536;outline-offset:-2px}
+@media(max-width:540px){
+  main.timeline:has(.diary){padding-inline:8px 10px}
+  .timeline .diary{grid-template-columns:57px minmax(0,1fr);gap:6px}
+  .diary .yearBar button{height:48px;padding-left:15px;font-size:14px}
+  .diary .yearBar button[aria-pressed=true]{font-size:16px}
+  .diary .masonry{column-gap:9px}
+  .diary .moment :is(.stamp,.credit,.passage){margin-inline:9px}
+}
