@@ -22,17 +22,18 @@ class SharedMessage(MessageTool):
 
     def bound(self):
         with self.store.db() as db:
-            return {("self" if r[0]==self.actor else "partner"):r[0]
-                    for r in db.execute("SELECT account FROM members")}
+            rows = list(db.execute("SELECT account,slot FROM members ORDER BY slot"))
+            return {("self" if account==self.actor else "partner" if len(rows)==2 else f"member_{slot}"):account
+                    for account,slot in rows}
 
     @property
     def description(self):
-        return "发送微信。普通回复无需调用。仅在当前用户明确要求转发给另一半时选择 partner。附件用素材编号，album 代表现有相册 PDF。"
+        return "发送微信。普通回复无需调用。只按当前用户明确指定的收件人发送，多人空间用绑定资料的 recipient，无法确定先询问。附件用素材编号，album 代表现有相册 PDF。"
 
     @property
     def parameters(self):
         return {"type":"object","additionalProperties":False,"required":["recipient","content"],
-                "properties":{"recipient":{"type":"string","enum":["self","partner"]},
+                "properties":{"recipient":{"type":"string","enum":list(self.targets)},
                 "content":{"type":"string"},"media":{"type":"array","description":"填写 list_media 返回的编号字符串数组","items":{"type":"string","enum":[*self.refs,"album"]}}}}
 
     async def send(self,msg):

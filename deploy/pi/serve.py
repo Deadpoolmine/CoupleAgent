@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager, nullcontext
 import base64
 import hmac
 import ipaddress
+import re
 import os
 from pathlib import Path
 import uvicorn
@@ -25,7 +26,7 @@ app=create(store, device_config=Path(os.environ["COUPLE_CONFIG"]))
 
 
 def local_view(request):
-    if not lan or not request.client or request.method not in ("GET","HEAD"):
+    if not lan or not request.client:
         return False
     if request.url.hostname not in hosts or ipaddress.ip_address(request.client.host) not in lan:
         return False
@@ -33,7 +34,16 @@ def local_view(request):
            for k in request.headers):
         return False
     path=request.url.path
-    return (path in {"/","/index.html","/api","/timeline","/story","/binding","/setup/status","/canvas","/coast.jpg","/favicon.ico"}
+    if request.url.scheme == "http":
+        if request.method == "POST":
+            return path in {"/binding/start", "/binding/poll"}
+        if request.method == "DELETE":
+            return bool(re.fullmatch(r"/binding/pending/[0-9a-f]{32}", path))
+        if request.method == "GET" and re.fullmatch(r"/binding/code/[0-9a-f]{32}", path):
+            return True
+    if request.method not in ("GET","HEAD"):
+        return False
+    return (path in {"/binding/capacity","/","/index.html","/api","/timeline","/story","/binding","/setup/status","/canvas","/coast.jpg","/favicon.ico"}
             or path.startswith(("/assets/","/cats/","/asset/")))
 
 
@@ -44,7 +54,7 @@ async def device(request,call_next):
             return Response(status_code=403)
     elif not local_view(request) and not hmac.compare_digest(request.headers.get("authorization","").encode(),auth):
         return Response(status_code=401,headers={"WWW-Authenticate":'Basic realm="Shiguang"'})
-    if request.method!="GET" and request.headers.get("origin")!="https://"+request.headers["host"]:
+    if request.method not in ("GET","HEAD") and request.headers.get("origin")!=request.url.scheme+"://"+request.headers["host"]:
         return Response(status_code=403)
     request.scope["headers"]=[(k,b"localhost" if k==b"host" else v) for k,v in request.scope["headers"]]
     return await call_next(request)

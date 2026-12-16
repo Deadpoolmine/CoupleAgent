@@ -12,6 +12,7 @@ function Frame({rows,open,text,day}:{text:string;day:string}&Props){
    const el=ref.current;
    if(!el)return;
    const observer=new ResizeObserver(()=>{
+     if(!el.offsetHeight)return;
      el.style.gridRowEnd="span "+Math.ceil((el.offsetHeight+16)/2);
    });
    observer.observe(el);

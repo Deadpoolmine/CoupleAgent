@@ -35,7 +35,7 @@ export function DeviceSetup({done, configured, back}:{
     {!settings ? <>
       <img src="/cats/1.svg" alt=""/>
       <h2>{configured?"模型设置":"欢迎使用拾光"}</h2>
-      <p>先连接模型，再用两个微信分别扫码。<br/>各自聊天，一起回看。</p>
+      <p>先连接模型，再让家人分别扫码。<br/>各自聊天，一起回看。</p>
       <p>请准备设备卡上的管理员密码。</p>
       <button className="primary" disabled={busy} onClick={()=>run(async()=>{
         setSettings(await (await request("/setup/model")).json());
@@ -54,6 +54,6 @@ export function DeviceSetup({done, configured, back}:{
     </>}
     {!configured&&!settings&&<div><a className="modelLink" href="/setup/backup" download>下载回忆备份</a></div>}
     {error&&<p role="alert">{error}</p>}
-    {configured&&<button disabled={busy} onClick={back}>返回两人空间</button>}
+    {configured&&<button disabled={busy} onClick={back}>返回空间成员</button>}
   </section>
 }

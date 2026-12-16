@@ -23,7 +23,7 @@ def profile(store, sender, *, nickname=None, relationship=None):
             "SELECT 1 FROM profiles JOIN members USING(account) WHERE account<>? AND name=? COLLATE NOCASE",
             (sender, new),
         ).fetchone():
-            return name, "这个称呼已被另一半使用，请换一个称呼。"
+            return name, "这个称呼已被其他成员使用，请换一个称呼。"
         db.execute("INSERT OR REPLACE INTO profiles VALUES(?,?,?)", (sender, new, role))
         db.execute(
             "DELETE FROM journals WHERE date IN (SELECT date FROM entries JOIN authors ON entries.id=authors.entry WHERE account=?)",

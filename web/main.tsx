@@ -20,7 +20,7 @@ import "./soft.css";
 import "./design.css";
 import "./motion.css";
 import "./gallery.css";
-import {switchPanel} from "./motion";
+import * as Tabs from "@radix-ui/react-tabs";
 
 const summary = (r: Entry) =>
   r.caption || r.note || r.transcript || r.author + " · " + r.date;
@@ -50,19 +50,19 @@ function App() {
   const toggle = (id: string) =>
     setIds(ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]);
   const origin=React.useRef<HTMLElement|null>(null);
-  const panel=React.useRef<HTMLElement>(null);
-  const previous=React.useRef(page);
+  const scroll=React.useRef([0,0,0]);
   React.useLayoutEffect(()=>{
-    if(page!==previous.current)switchPanel(panel.current,Math.sign(page-previous.current));
-    previous.current=page;
+    window.scrollTo({top:scroll.current[page],behavior:"instant"});
   },[page]);
   const go = (p: number) => {
+    if(p===page)return;
+    scroll.current[page]=window.scrollY;
+    if(picking||canvas||printing)scroll.current[p]=0;
     history.replaceState(null,"",location.pathname+["","#album","#story"][p]);
     change(p);showCanvas(false);
     printMode(p===2&&picking);
     if(p!==1){pick(false)}
     see(false);
-    window.scrollTo(0, 0);
   };
   async function run(fn: () => Promise<void>) {
     setBusy(true);
@@ -120,6 +120,12 @@ function App() {
     }
     setEdit(undefined);
   }
+  const empty=(i:number)=>(
+<section className="coast"><Cat id={"empty"+i}/>
+            <h1>{["我们的时光","我们的相册","我们的故事"][i]}</h1>
+            <p>{["在微信里，和拾光说说今天吧。","发给拾光的照片，会在这里相聚。","从第一段回忆开始，故事会慢慢写下去。"][i]}</p>
+          </section>
+  );
   const exportButton = (
     <button
       disabled={busy || !draft.length || !title.trim()}
@@ -129,24 +135,23 @@ function App() {
     </button>
   );
   return (
-    <>
+    <Tabs.Root className="journalTabs" value={String(page)} onValueChange={value=>go(Number(value))}>
       <header>
         <b><Cat/>拾光</b>
-        <nav>
+        <Tabs.List asChild aria-label="拾光导航"><nav>
           {["时光", "相册", "故事"].map((s, i) => (
-            <button
+            <Tabs.Trigger
               key={s}
-              aria-pressed={page === i}
+              value={String(i)}
               className={page === i ? "on" : ""}
-              onClick={() => go(i)}
             >
               <Cat icon={["clock","camera","book"][i]}/>{s}
-            </button>
+            </Tabs.Trigger>
           ))}
-        </nav>
-        {!readOnly&&<Binding />}
+        </nav></Tabs.List>
+        <Binding />
       </header>
-      <main ref={panel} onClickCapture={e=>{
+      <main onClickCapture={e=>{
         const button=(e.target as Element).closest<HTMLElement>("button");
         if(button)origin.current=button;
       }} className={["timeline","album","editor"][page]}>
@@ -158,14 +163,14 @@ function App() {
               <button onClick={() => location.reload()}>重新读取</button>
             )}
           </p>
-        ) : !data.length && page!==1 ? (
-          <section className="coast" key={page}><Cat id={"empty"+page}/>
-            <h1>{["我们的时光","我们的相册","我们的故事"][page]}</h1>
-            <p>{["在微信里，和拾光说说今天吧。","发给拾光的照片，会在这里相聚。","从第一段回忆开始，故事会慢慢写下去。"][page]}</p>
-          </section>
-        ) : page === 0 ? (
+        ) : <>
+          <Tabs.Content forceMount value="0">
+            {!data.length ? empty(0) :
           <Library rows={data} open={(r,ids,text)=>{setBody(text);setLinks(ids);open(r)}}/>
-        ) : page===1&&canvas ? <Canvas photos={photos} close={()=>showCanvas(false)}/> : page === 1 ? (
+            }
+          </Tabs.Content>
+          <Tabs.Content forceMount value="1">
+          {canvas ? <Canvas photos={photos} close={()=>showCanvas(false)}/> : (
           <>
             <div className="albumBar">
               {picking?<><button onClick={()=>pick(false)}>取消</button><button className="primary" onClick={()=>go(2)}>返回故事</button></>:<><h1>相册<Cat id="album"/></h1>{!readOnly&&<button className="primary" disabled={!photos.length} onClick={()=>showCanvas(true)}>制作相册</button>}</>}
@@ -183,7 +188,10 @@ function App() {
                 })}</div>
               </section>)}
           </>
-        ) : !printing ? (
+          )}
+          </Tabs.Content>
+          <Tabs.Content forceMount value="2">
+          {!data.length ? empty(2) : !printing ? (
           <Story rows={data} open={(r,ids,text)=>{setBody(text);setLinks(ids);open(r)}} edit={()=>{printMode(true);window.scrollTo(0,0)}}/>
         ) : preview ? (
           <>
@@ -305,7 +313,9 @@ function App() {
               </div>
             ))}
           </>
-        )}
+          )}
+          </Tabs.Content>
+        </>}
       </main>
       {detail&&<Detail body={body} source={origin.current} initial={detail.id} close={()=>open(undefined)} edit={setEdit} album={page===1}
         items={page===1?photos:links.flatMap(id=>data.find(r=>r.id===id)??[])}/>}
@@ -356,7 +366,7 @@ function App() {
           </form>
         </Modal>
       )}
-    </>
+    </Tabs.Root>
   );
 }
 if(location.pathname==="/render-book"){

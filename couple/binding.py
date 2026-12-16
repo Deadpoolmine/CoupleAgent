@@ -110,9 +110,30 @@ class Pairing:
         self.flow = None
         self.lock = asyncio.Lock()
         with store.db() as db:
-            db.execute(
-                "CREATE TABLE IF NOT EXISTS members(slot INTEGER PRIMARY KEY CHECK(slot IN (1,2)), account TEXT UNIQUE, folder TEXT UNIQUE)"
-            )
+            db.execute("BEGIN IMMEDIATE")
+            db.execute("CREATE TABLE IF NOT EXISTS space_settings(id INTEGER PRIMARY KEY, capacity INTEGER NOT NULL)")
+            db.execute("INSERT OR IGNORE INTO space_settings VALUES(1,2)")
+            schema = db.execute("SELECT sql FROM sqlite_master WHERE name='members'").fetchone()
+            legacy = schema and "slotin(1,2)" in "".join(schema[0].lower().split())
+            if legacy:
+                db.execute("ALTER TABLE members RENAME TO old_members")
+            db.execute("CREATE TABLE IF NOT EXISTS members(slot INTEGER PRIMARY KEY CHECK(slot>0), account TEXT UNIQUE, folder TEXT UNIQUE)")
+            if legacy:
+                db.execute("INSERT INTO members SELECT slot,account,folder FROM old_members")
+                db.execute("DROP TABLE old_members")
+
+    def capacity(self):
+        with self.store.db() as db:
+            return db.execute("SELECT capacity FROM space_settings WHERE id=1").fetchone()[0]
+
+    async def resize(self, body: dict):
+        limit = body.get("capacity")
+        async with self.lock:
+            if type(limit) is not int or limit < max(2,len(self.members())) or limit > 2**31-1:
+                raise HTTPException(400,"名额至少为 2，且不能少于现有成员人数。")
+            with self.store.db() as db:
+                db.execute("UPDATE space_settings SET capacity=? WHERE id=1", (limit,))
+            return limit
 
     def members(self):
         with self.store.db() as db:
@@ -184,8 +205,8 @@ class Pairing:
         async with self.lock:
             await self.reset()
             rows = self.members()
-            if len(rows) >= 2:
-                raise HTTPException(409, "两人已经加入。")
+            if len(rows) >= self.capacity():
+                raise HTTPException(409, "成员已满，请管理员增加名额。")
             folder = uuid.uuid4().hex
             sdk = self.factory(self.root / folder)
             self.flow = dict(sdk=sdk, folder=folder, id=uuid.uuid4().hex)
@@ -234,7 +255,9 @@ class Pairing:
                 existing = next(
                     (s for s, r in rows.items() if r["account"] == account), None
                 )
-                slot = existing or next(s for s in (1, 2) if s not in rows)
+                if not existing and len(rows) >= self.capacity():
+                    raise HTTPException(409, "成员名额已满。")
+                slot = existing or next(s for s in range(1, len(rows)+2) if s not in rows)
                 if existing:
                     await self.stop(slot)
                 with self.store.db() as db:
@@ -278,6 +301,8 @@ class Pairing:
 
     def mount(self, app):
         app.get("/binding")(self.status)
+        app.get("/binding/capacity")(self.capacity)
+        app.post("/binding/capacity")(self.resize)
         app.post("/binding/start")(self.start)
         app.post("/binding/poll")(self.poll)
         app.delete("/binding/member/{slot}")(self.remove)

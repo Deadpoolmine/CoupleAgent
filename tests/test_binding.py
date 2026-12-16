@@ -78,3 +78,24 @@ def test_pairing(tmp_path):
         assert c.delete("/binding/member/2").is_success
         assert ask() is None
         assert len(store.entries()) == 1
+
+
+def test_family_migration(tmp_path):
+    from couple.messages import SharedMessage
+    store = Runtime(tmp_path)
+    with store.db() as db:
+        db.execute("CREATE TABLE members(slot INTEGER PRIMARY KEY CHECK(slot IN (1,2)), account TEXT UNIQUE, folder TEXT UNIQUE)")
+        db.executemany("INSERT INTO members VALUES(?,?,?)", [(1,"a","one"),(2,"b","two")])
+    pair = Pairing(store, MockSDK)
+    pair.launch = lambda slot: None
+    with TestClient(create(store,pair),headers={"X-Ours":"1"}) as c:
+        assert c.get("/binding/capacity").json()==2
+        assert c.post("/binding/capacity",json={"capacity":3}).json()==3
+        key=c.post("/binding/start").json()["id"]
+        MockSDK.account="c"
+        assert c.post("/binding/poll",json={"id":key,"code":"123"}).json()["done"]
+        MockSDK.account="a"
+        assert c.post("/binding/capacity",json={"capacity":2}).status_code==400
+        assert SharedMessage(store,"a").targets=={"self":"a","member_2":"b","member_3":"c"}
+        assert Pairing(store).capacity()==3
+        assert c.post("/binding/start").status_code==409
