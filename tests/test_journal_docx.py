@@ -14,6 +14,12 @@ def test_journal(tmp_path):
     import_journal(store,path)
     import_journal(store,path)
     assert sorted(r["date"] for r in store.entries())==["2025-09-13","2026-02-17","2026-02-20","2026-05-08"]
+    from couple.extraction import Library
+    library = Library(store)
+    index = {row["id"]:row for row in store.entries()}
+    assert library.index_journals(index)
+    assert not library.index_journals(index)
+    assert sum(len(day["memories"]) for day in Library(store).timeline()) == 4
     write(["2026年","3月32号","无效"])
     with pytest.raises(ValueError):
         import_journal(store,path)

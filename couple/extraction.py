@@ -365,6 +365,27 @@ class Library:
     def request_update(self):
         self.pending.set()
 
+    def index_journals(self, index):
+        # Word headings already define the event and its ordered sources.
+        with self.store.db() as db:
+            ids = db.execute("SELECT id FROM entries WHERE source LIKE 'docx:%' ORDER BY rowid").fetchall()
+        groups = {}
+        for key, in ids:
+            row = index.get(key)
+            if row and key not in self.versions:
+                groups.setdefault((row["date"],row["event"]), []).append(row)
+        changed = False
+        for rows in groups.values():
+            text = "\n".join(r["note"] or r["caption"] for r in rows).strip()
+            if not text or TRANSCRIPT.search(text):
+                continue
+            self.insert(rows[0], [("event",text,["experiences","activities"])], [r["id"] for r in rows])
+            self.versions.update(self.signature(rows))
+            changed = True
+        if changed:
+            self.save()
+        return changed
+
     async def update(self, cfg):
         candidates = self.store.entries()
         allowed = {r["id"] for r in candidates}
@@ -372,6 +393,7 @@ class Library:
         index = {r["id"]: r for r in self.store.entries() if r["id"] in allowed}
         previous = self.versions.copy()
         self.prune(index)
+        self.index_journals(index)
         if not cfg:
             return previous != self.versions
         batches = {}
