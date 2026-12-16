@@ -1,4 +1,4 @@
-"""Check the app, authentication and optional PDF export using synthetic inputs."""
+"""Check the app, shared access and optional PDF export using synthetic inputs."""
 import io
 import ssl
 import sys
@@ -11,11 +11,11 @@ import httpx
 def check():
     with httpx.Client(base_url="https://127.0.0.1:8766", trust_env=False,
                       verify=ssl.create_default_context(cafile="/keys/tls.crt")) as client:
-        if client.get("/").status_code != 401:
-            raise RuntimeError("Expected an authentication challenge")
-        client.auth = ("shiguang", Path("/keys/admin").read_text().strip())
         client.get("/").raise_for_status()
         client.get("/binding").raise_for_status()
+        client.get("/setup/revisit").raise_for_status()
+        if client.get("/", headers={"Via":"test"}).status_code != 403:
+            raise RuntimeError("Unexpected forwarded access")
 
 
 def pdf_check():

@@ -23,7 +23,6 @@ services:
     volumes:
       - ./app:/app:ro
       - ./state:/state
-      - ./keys/admin:/keys/admin:ro
       - ./keys/tls.key:/keys/tls.key:ro
       - ./keys/tls.crt:/keys/tls.crt:ro
     command: ["python","-u","serve.py"]

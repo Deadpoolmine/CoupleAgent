@@ -222,7 +222,7 @@ class Pairing:
             await self.reset()
             rows = self.members()
             if len(rows) >= self.capacity():
-                raise HTTPException(409, "成员已满，请管理员增加名额。")
+                raise HTTPException(409, "成员已满，请增加名额。")
             folder = uuid.uuid4().hex
             sdk = self.factory(self.root / folder)
             self.flow = dict(sdk=sdk, folder=folder, id=uuid.uuid4().hex)

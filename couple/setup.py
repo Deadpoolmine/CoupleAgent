@@ -1,4 +1,4 @@
-"""Device-only endpoints mounted behind the Pi administrator gate."""
+"""Device-only endpoints for the shared household."""
 import base64
 import io
 import json

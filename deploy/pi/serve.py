@@ -1,9 +1,6 @@
 import asyncio
 from contextlib import asynccontextmanager, nullcontext
-import base64
-import hmac
 import ipaddress
-import re
 import os
 from pathlib import Path
 import uvicorn
@@ -12,7 +9,6 @@ from couple.revisit import local_base
 from couple.server import create,Runtime
 
 store=Runtime(os.environ["COUPLE_HOME"])
-auth=b"Basic "+base64.b64encode(b"shiguang:"+Path("/keys/admin").read_bytes().strip())
 
 network = os.getenv("PI_READ_NETWORK")
 lan = ipaddress.ip_network(network) if network else None
@@ -26,39 +22,22 @@ app=create(store, device_config=Path(os.environ["COUPLE_CONFIG"]))
 
 
 def on_lan(request):
-    if not lan or not request.client:
+    if not request.client or any(
+        k.startswith("x-forwarded-") or k in ("forwarded","cf-connecting-ip","via")
+        for k in request.headers
+    ):
         return False
-    if request.url.hostname not in hosts or ipaddress.ip_address(request.client.host) not in lan:
-        return False
-    if any(k.startswith("x-forwarded-") or k in ("forwarded","cf-connecting-ip","via")
-           for k in request.headers):
-        return False
-    return True
-
-
-def shared_action(request):
-    path=request.url.path
-    if request.method == "POST":
-        return path in {"/binding/start", "/binding/poll", "/canvas/generate", "/canvas/pdf", "/album"}
-    if request.method == "PATCH":
-        return path == "/canvas" or bool(re.fullmatch(r"/api/[0-9a-f]{32}", path))
-    if request.method == "DELETE":
-        return bool(re.fullmatch(r"/binding/pending/[0-9a-f]{32}", path))
-    if request.method == "GET" and re.fullmatch(r"/binding/code/[0-9a-f]{32}", path):
-        return True
-    if request.method not in ("GET","HEAD"):
-        return False
-    return (path in {"/binding/capacity","/","/index.html","/api","/timeline","/story","/binding","/setup/status","/canvas","/coast.jpg","/favicon.ico"}
-            or path.startswith(("/assets/","/cats/","/asset/")))
+    address = ipaddress.ip_address(request.client.host)
+    host = request.url.hostname
+    if address.is_loopback:
+        return host in {"localhost", "127.0.0.1", "::1"}
+    return lan is not None and host in hosts and address in lan
 
 
 @app.middleware("http")
 async def device(request,call_next):
-    local = on_lan(request)
-    if not local and request.url.scheme == "http":
+    if not on_lan(request):
         return Response(status_code=403)
-    if not (local and shared_action(request)) and not hmac.compare_digest(request.headers.get("authorization","").encode(),auth):
-        return Response(status_code=401,headers={"WWW-Authenticate":'Basic realm="Shiguang"'})
     if request.method not in ("GET","HEAD") and request.headers.get("origin")!=request.url.scheme+"://"+request.headers["host"]:
         return Response(status_code=403)
     request.scope["headers"]=[(k,b"localhost" if k==b"host" else v) for k,v in request.scope["headers"]]

@@ -49,4 +49,4 @@ fi
 docker compose run --rm -T journal python -m couple.plugin
 docker compose up -d --wait --wait-timeout 180
 docker compose exec -T journal python check.py --pdf
-echo "https://$(hostname).local:${PI_PORT:-8766}/   shiguang   $PWD/keys/admin"
+echo "https://$(hostname).local:${PI_PORT:-8766}/"

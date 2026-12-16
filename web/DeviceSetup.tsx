@@ -36,7 +36,6 @@ export function DeviceSetup({done, configured, back}:{
       <img src="/cats/1.svg" alt=""/>
       <h2>{configured?"模型设置":"欢迎使用拾光"}</h2>
       <p>先连接模型，再让家人分别扫码。<br/>各自聊天，一起回看。</p>
-      <p>请准备设备卡上的管理员密码。</p>
       <button className="primary" disabled={busy} onClick={()=>run(async()=>{
         setSettings(await (await request("/setup/model")).json());
       })}>{configured?"更换配置":"开始设置"}</button>

@@ -117,7 +117,7 @@ export function Binding(){
        {members.map(m=><div key={m.slot} className="row"><span>{m.label}{m.role?" · "+m.role:""} · {m.online?"已连接":"未连接"}</span><button disabled={busy} onClick={()=>remove(m)}>解绑</button></div>)}
        {members.some(m=>!m.identified)&&<p>以后怎么称呼你？在刚绑定的微信里，直接发昵称或语音给拾光就好。</p>}
        {members.length<capacity&&<button className="primary" disabled={busy} onClick={()=>connect()}>{busy?"正在连接微信…":members.length?"邀请家人":"生成微信绑定码"}</button>}
-       {members.length>=capacity&&<p>成员已满，管理员可增加名额。</p>}
+       {members.length>=capacity&&<p>成员已满，可调整成员名额。</p>}
        <button className="modelLink" disabled={busy} onClick={resize}>调整成员名额</button>
        {configured&&<div><a className="modelLink" href="/setup/backup" download>下载回忆备份</a></div>}
        {configured&&members.length>0&&<div>
