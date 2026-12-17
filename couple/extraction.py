@@ -419,8 +419,20 @@ class Library:
         return previous != self.versions
 
     async def append_batch(self, rows, cfg):
-        inputs = [r for r in rows if r["caption"] or r["note"] or r["transcript"]]
-        signature = self.signature(rows)
+        # Re-open current-day events so a later message can join a prior memory.
+        by_id = {r["id"]: r for r in self.store.entries()}
+        related = []
+        for item in self.i.list_items(SCOPE).values():
+            if item.memory_type != "event":
+                continue
+            sources = self.sources(item)
+            if not sources or any(k not in by_id for k in sources):
+                continue
+            if by_id[sources[0]]["date"] == rows[0]["date"]:
+                related.extend(by_id[k] for k in sources)
+        inputs = list({r["id"]: r for r in related + rows
+                       if r["caption"] or r["note"] or r["transcript"]}.values())
+        signature = self.signature(inputs)
         if inputs:
             service = self.service
             service.fs = Document(json.dumps([
