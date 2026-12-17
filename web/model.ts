@@ -72,7 +72,7 @@ export function photoDays(data:Entry[]){
  return [...days].sort(([a],[b])=>b.localeCompare(a));
 }
 
-export type Moment={id:string;text:string;sources:string[];versions?:number[]};
+export type Moment={id:string;text:string;sources:string[];versions?:number[];pending?:boolean};
 export type Day={date:string;memories:Moment[]};
 
 export function timelineDays(rows: Entry[], days: Day[]):Day[] {
@@ -97,7 +97,7 @@ export function timelineDays(rows: Entry[], days: Day[]):Day[] {
   for(const r of rows){
     if(linked.has(r.id))continue;
     const text=r.transcript||r.note||r.caption||(r.kind==="audio"?"语音":"");
-    append(r.date,{id:"raw-"+r.id,text,sources:[r.id]});
+    append(r.date,{id:"raw-"+r.id,text,sources:[r.id],pending:true});
   }
   const rank=(m:Moment)=>Math.min(...m.sources.map(id=>index.get(id)!.rank));
   for(const day of result.values())day.memories.sort((a,b)=>rank(a)-rank(b));

@@ -58,3 +58,9 @@ main.timeline:has(.diary),main.album{max-width:1176px;padding:0 32px 110px}
  .moment .passage,.moment.paper .passage{font-size:14px;line-height:1.7}
  .moment .credit{margin-top:14px;margin-bottom:14px}
 }
+
+.moment.pending{border:1px dashed #c9b9a8;box-shadow:none;background:#fffdf9}
+.moment .pendingLabel{display:flex;align-items:center;gap:7px;margin:8px 17px 0;color:#9a7657;font:500 12px/1.4 var(--type)}
+.moment .pendingLabel i{width:7px;height:7px;border-radius:50%;background:#d29b63;animation:pendingPulse 1.25s ease-in-out infinite}
+@keyframes pendingPulse{50%{opacity:.35;transform:scale(.78)}}
+@media(prefers-reduced-motion:reduce){.moment .pendingLabel i{animation:none}}

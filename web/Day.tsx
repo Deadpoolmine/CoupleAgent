@@ -5,9 +5,9 @@ import {AudioLines,Layers,ChevronDown,Check} from "lucide-react";
 import {request} from "./api";
 import {timelineDays,type Entry,type Day} from "./model";
 
-type Props={rows:Entry[];open:(row:Entry,sources:string[],body:string)=>void};
+type Props={rows:Entry[];pending?:boolean;open:(row:Entry,sources:string[],body:string)=>void};
 
-function Frame({rows,open,text,day}:{text:string;day:string}&Props){
+function Frame({rows,open,text,day,pending}:{text:string;day:string;pending?:boolean}&Props){
  const ref=React.useRef<HTMLButtonElement>(null);
  React.useLayoutEffect(()=>{
    const el=ref.current;
@@ -23,12 +23,12 @@ function Frame({rows,open,text,day}:{text:string;day:string}&Props){
  const voice=rows.some(r=>r.kind==="audio");
  const first=photo||rows[0];
  if(!first)return null;
- return <button style={photo?undefined:{background:paper(first.id)}} ref={ref} className={"moment "+(photo?"print":"paper")}
+ return <button style={photo?undefined:{background:paper(first.id)}} ref={ref} className={"moment "+(photo?"print":"paper")+(pending?" pending":"")}
     aria-label={text||"查看照片"} onClick={()=>open(first,rows.map(r=>r.id),text)}>
    {photo&&<img loading="lazy" src={photo.url} width={photo.width} height={photo.height} alt=""/>}
    <span className="stamp"><time dateTime={day}>{day.slice(5).replace("-"," / ")}</time>
    {voice&&<AudioLines size={15}/>}{rows.length>1&&<Layers size={14}/>}</span>
-   {text&&<span className="passage">{text}</span>}
+   {text&&<span className="passage">{text}</span>}{pending&&<span className="pendingLabel"><i/>正在整理</span>}
    <span className="credit"><Cat id={first.id}/>
      <span>{[...new Set(rows.map(r=>r.author))].join(" · ")}</span>
 
@@ -104,7 +104,7 @@ export function Library({rows,open}:Props){
     <div className="masonry">
     {sections.get(year)!.map(({date,memories})=>
      <React.Fragment key={date}>
-      {memories.map(m=><Frame day={date} key={m.id} rows={resolve(m.sources)} text={m.text} open={open}/>)}
+      {memories.map(m=><Frame day={date} key={m.id} rows={resolve(m.sources)} text={m.text} pending={m.pending} open={open}/>)}
      </React.Fragment>)}
     </div>
    </div>)}
